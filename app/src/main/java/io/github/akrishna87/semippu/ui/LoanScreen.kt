@@ -210,7 +210,7 @@ private fun SavedCard(asIs: Payoff, with: Payoff, lowerEmi: Boolean) {
 private fun Schedule(p: Payoff) {
     Column {
         Text("Year by year, from now", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
-        TableRow("", "Principal", "Interest", "Balance", FontWeight.Medium)
+        TableRow("", "Principal", "Interest", "Balance", weight = FontWeight.Medium)
         HorizontalDivider()
         for (row in p.rows) {
             TableRow(row.label, rupees(row.principal + row.partPaid), rupees(row.interest), rupees(row.balance))

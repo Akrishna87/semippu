@@ -270,23 +270,32 @@ fun Line(label: String, value: String) {
 private fun Table(r: Result) {
     Column {
         Text("Year by year", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
-        TableRow(
-            "", "Deposited", if (r.payout != null) "Paid out" else "Interest", "Balance", FontWeight.Medium,
-        )
-        HorizontalDivider()
-        for (row in r.rows) {
-            TableRow(row.label, rupees(row.deposited), rupees(row.interest), rupees(row.balance))
+        // SCSS and MIS pay their interest out, so there's no growing balance to open each year with.
+        if (r.payout != null) {
+            TableRow("", "Deposited", "Paid out", "Balance", weight = FontWeight.Medium)
+            HorizontalDivider()
+            for (row in r.rows) TableRow(row.label, rupees(row.deposited), rupees(row.interest), rupees(row.balance))
+        } else {
+            TableRow("", "Deposited", "Opening balance", "Interest", "Balance", weight = FontWeight.Medium)
+            HorizontalDivider()
+            for (row in r.rows) {
+                TableRow(row.label, rupees(row.deposited), rupees(row.opening), rupees(row.interest), rupees(row.balance))
+            }
         }
     }
 }
 
+/** The label, then the amounts; the last one (the balance) gets the most room. */
 @Composable
-fun TableRow(a: String, b: String, c: String, d: String, weight: FontWeight = FontWeight.Normal) {
+fun TableRow(vararg cells: String, weight: FontWeight = FontWeight.Normal) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Cell(a, 0.9f, weight, TextAlign.Start)
-        Cell(b, 1.1f, weight)
-        Cell(c, 1.1f, weight)
-        Cell(d, 1.3f, weight)
+        cells.forEachIndexed { i, s ->
+            when (i) {
+                0 -> Cell(s, 0.9f, weight, TextAlign.Start)
+                cells.lastIndex -> Cell(s, 1.3f, weight)
+                else -> Cell(s, 1.1f, weight)
+            }
+        }
     }
 }
 

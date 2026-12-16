@@ -54,7 +54,10 @@ data class Field(
 }
 
 /** One line of the year-by-year table. */
-data class Row(val label: String, val deposited: Double, val interest: Double, val balance: Double)
+data class Row(val label: String, val deposited: Double, val interest: Double, val balance: Double) {
+    /** What was in the account when the year began: the year before's balance, for a scheme that compounds. */
+    val opening get() = balance - deposited - interest
+}
 
 data class Result(
     val invested: Double,

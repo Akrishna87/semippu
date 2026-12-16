@@ -60,6 +60,14 @@ wait_for ppf "text=\"$PPF_DEFAULT\"" 15 "PPF doesn't show $PPF_DEFAULT for ₹1.
 shot 02-ppf
 echo "PASS: PPF default"
 
+echo "--- The year-by-year table opens each year with the last one's balance"
+for _ in 1 2; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+wait_for ppf-table 'text="Opening balance"' 15 "the PPF table has no Opening balance column"
+grep -q 'text="Year 2"' "$OUT/ppf-table.xml" || fail "the PPF table's years aren't on screen"
+shot 02b-ppf-table
+for _ in 1 2 3; do adb shell input swipe 540 600 540 1800 300; sleep 1; done   # back to the fields
+echo "PASS: opening balance"
+
 echo "--- Typing a new deposit"
 tap ppf "150000"
 adb shell input keyevent KEYCODE_MOVE_END

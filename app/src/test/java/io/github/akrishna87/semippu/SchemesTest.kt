@@ -269,6 +269,18 @@ class SchemesTest {
     }
 
     @Test
+    fun eachYearOpensWithTheYearBeforesBalance() {
+        for (s in schemes) {
+            val r = s.calc(s.fields.associate { it.key to it.default } + ("balance" to 250000.0))
+            if (r.payout != null) continue   // SCSS and MIS pay the interest out instead
+            assertEquals(s.id, r.start, r.rows.first().opening, 1e-6)
+            r.rows.zipWithNext { before, year -> assertEquals(s.id, before.balance, year.opening, 1e-6) }
+        }
+        // ₹1.5 lakh a year in PPF: year 2 opens with year 1's ₹1,60,650.
+        assertEquals("₹1,60,650", rupees(ppf(150000.0, 15, 7.1).rows[1].opening))
+    }
+
+    @Test
     fun fieldsCheckLimitsAndSteps() {
         val years = schemes.first { it.id == "ppf" }.fields.first { it.key == "years" }
         assertNull(years.error(20.0))
