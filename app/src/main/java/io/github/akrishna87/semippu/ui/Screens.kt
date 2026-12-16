@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
@@ -23,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.akrishna87.semippu.Field
 import io.github.akrishna87.semippu.Rates
 import io.github.akrishna87.semippu.Result
@@ -301,5 +305,14 @@ fun TableRow(vararg cells: String, weight: FontWeight = FontWeight.Normal) {
 
 @Composable
 private fun RowScope.Cell(s: String, w: Float, weight: FontWeight, align: TextAlign = TextAlign.End) {
-    Text(s, Modifier.weight(w), style = MaterialTheme.typography.bodySmall, fontWeight = weight, textAlign = align)
+    val style = MaterialTheme.typography.bodySmall.copy(fontWeight = weight, textAlign = align)
+    if (weight == FontWeight.Normal) {
+        // An amount stays on one line, shrinking a little when a crore figure is too wide for its column.
+        BasicText(
+            s, Modifier.weight(w), style = style.copy(color = LocalContentColor.current), maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+        )
+    } else {
+        Text(s, Modifier.weight(w), style = style)   // headings may wrap, as "Opening balance" does
+    }
 }

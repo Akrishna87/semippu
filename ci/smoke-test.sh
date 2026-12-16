@@ -117,6 +117,12 @@ sleep 1
 wait_for epf-shares 'text="Your employer puts in"' 15 "EPF doesn't show the employer's share"
 shot 04b-epf
 echo "PASS: EPF"
+# Crore amounts are the widest in any table: they must fit their columns, on one line.
+for _ in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+wait_for epf-table 'text="Age 58"' 15 "EPF's table doesn't reach age 58"
+grep -q 'text="₹1,31,16,657"' "$OUT/epf-table.xml" || fail "EPF's last row doesn't close at ₹1,31,16,657"
+shot 04c-epf-table
+echo "PASS: EPF table"
 adb shell input keyevent KEYCODE_BACK
 wait_for home3 'text="Public Provident Fund"' 15 "Back doesn't return to the list"
 
