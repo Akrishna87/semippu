@@ -193,5 +193,21 @@ wait_for lower 'text="₹42,522"' 15 "the lower EMI isn't ₹42,522"
 shot 08-lower-emi
 echo "PASS: part payment, lower EMI"
 
+adb shell input keyevent KEYCODE_BACK
+wait_for home4 'content-desc="Appearance"' 15 "home has no Appearance button"
+tap home4 "Appearance"
+wait_for appearance 'text="Text size"' 15 "the Appearance screen didn't open"
+tap appearance "Blue"
+sleep 1
+tap appearance "Large"
+sleep 1
+shot 09-appearance
+# The choice is kept: start the app afresh and it's still blue, in large text.
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
+wait_for home5 'text="Selvam"' 30 "the app didn't start again"
+shot 10-appearance-kept
+echo "PASS: appearance"
+
 adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
 echo "Smoke test passed."

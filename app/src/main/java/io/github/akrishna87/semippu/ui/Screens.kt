@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -57,7 +58,7 @@ import io.github.akrishna87.semippu.schemes
 import io.github.akrishna87.semippu.term
 
 @Composable
-fun SemippuRoot() {
+fun SemippuRoot(appearance: Appearance, onAppearance: (Appearance) -> Unit) {
     var loansTab by rememberSaveable { mutableStateOf(false) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     val scheme = schemes.firstOrNull { it.id == openId }
@@ -66,6 +67,7 @@ fun SemippuRoot() {
     when {
         scheme != null -> CalculatorScreen(scheme) { openId = null }
         loanType != null -> LoanScreen(loanType) { openId = null }
+        openId == APPEARANCE -> AppearanceScreen(appearance, onAppearance) { openId = null }
         else -> HomeScreen(loansTab, { loansTab = it }) { openId = it }
     }
 }
@@ -74,7 +76,14 @@ fun SemippuRoot() {
 @Composable
 private fun HomeScreen(loansTab: Boolean, onTab: (Boolean) -> Unit, onOpen: (String) -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Selvam") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Selvam") },
+                actions = {
+                    IconButton(onClick = { onOpen(APPEARANCE) }) { Icon(Icons.Filled.Palette, "Appearance") }
+                },
+            )
+        },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
