@@ -2,7 +2,6 @@ package io.github.akrishna87.semippu.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +42,7 @@ const val APPEARANCE = "appearance"
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceScreen(appearance: Appearance, onChange: (Appearance) -> Unit, onBack: () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val dark = appearance.isDark()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -71,9 +70,21 @@ fun AppearanceScreen(appearance: Appearance, onChange: (Appearance) -> Unit, onB
                     }
                 }
             }
+            item { Heading("Background") }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Background.entries.forEach { b ->
+                        FilterChip(
+                            selected = b == appearance.background,
+                            onClick = { onChange(appearance.copy(background = b)) },
+                            label = { Text(b.label) },
+                        )
+                    }
+                }
+            }
             item {
                 Text(
-                    "Light or dark follows your phone's setting.",
+                    "System follows your phone's light or dark setting. Black saves battery on AMOLED screens.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

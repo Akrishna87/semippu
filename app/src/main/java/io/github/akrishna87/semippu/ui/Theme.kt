@@ -247,15 +247,41 @@ enum class TextSize(val label: String, val scale: Float) {
     SMALL("Small", 0.9f), NORMAL("Normal", 1f), LARGE("Large", 1.15f), EXTRA_LARGE("Extra large", 1.3f),
 }
 
+/** Light or dark. Black is dark with a pure black background, which saves battery on AMOLED screens. */
+enum class Background(val label: String) {
+    SYSTEM("System"), LIGHT("Light"), DARK("Dark"), BLACK("Black");
+
+    fun isDark(phoneIsDark: Boolean) = when (this) {
+        SYSTEM -> phoneIsDark
+        LIGHT -> false
+        DARK, BLACK -> true
+    }
+}
+
 /** What the person chose on the Appearance screen. */
-data class Appearance(val accent: Accent = Accent.GREEN, val textSize: TextSize = TextSize.NORMAL)
+data class Appearance(
+    val accent: Accent = Accent.GREEN,
+    val textSize: TextSize = TextSize.NORMAL,
+    val background: Background = Background.SYSTEM,
+) {
+    @Composable
+    fun isDark() = background.isDark(isSystemInDarkTheme())
+}
 
 @Composable
 fun SemippuTheme(appearance: Appearance, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val fontScale = density.fontScale * appearance.textSize.scale
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-        val colors = if (isSystemInDarkTheme()) appearance.accent.dark else appearance.accent.light
+        val accent = appearance.accent
+        val colors = when {
+            appearance.background == Background.BLACK -> accent.dark.copy(
+                background = Color.Black, surface = Color.Black,
+                surfaceContainerLowest = Color.Black, surfaceContainerLow = Color.Black,
+            )
+            appearance.isDark() -> accent.dark
+            else -> accent.light
+        }
         MaterialTheme(colorScheme = colors, content = content)
     }
 }
