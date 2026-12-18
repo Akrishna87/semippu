@@ -12,12 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
-import io.github.akrishna87.semippu.ui.Accent
 import io.github.akrishna87.semippu.ui.Appearance
-import io.github.akrishna87.semippu.ui.Background
 import io.github.akrishna87.semippu.ui.SemippuRoot
 import io.github.akrishna87.semippu.ui.SemippuTheme
-import io.github.akrishna87.semippu.ui.TextSize
 
 // The scrims Android draws behind 3-button navigation, as enableEdgeToEdge() uses by default.
 private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
@@ -28,9 +25,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("appearance", MODE_PRIVATE)
         val saved = Appearance(
-            Accent.entries.firstOrNull { it.name == prefs.getString("accent", null) } ?: Accent.GREEN,
-            TextSize.entries.firstOrNull { it.name == prefs.getString("textSize", null) } ?: TextSize.NORMAL,
-            Background.entries.firstOrNull { it.name == prefs.getString("background", null) } ?: Background.SYSTEM,
+            // "background" is where the previous build kept the same choice, with the same names in capitals.
+            theme = prefs.getString("theme", null) ?: prefs.getString("background", null)?.lowercase() ?: "system",
+            skinColor = prefs.getLong("skinColor", 0L),
+            skinTint = prefs.getInt("skinTint", 1),
+            fontScale = prefs.getFloat("fontScale", 1f),
+            fontFamily = prefs.getString("fontFamily", null) ?: "system",
         )
         setContent {
             var appearance by remember { mutableStateOf(saved) }
@@ -47,9 +47,12 @@ class MainActivity : ComponentActivity() {
                 SemippuRoot(appearance) {
                     appearance = it
                     prefs.edit {
-                        putString("accent", it.accent.name)
-                        putString("textSize", it.textSize.name)
-                        putString("background", it.background.name)
+                        clear()
+                        putString("theme", it.theme)
+                        putLong("skinColor", it.skinColor)
+                        putInt("skinTint", it.skinTint)
+                        putFloat("fontScale", it.fontScale)
+                        putString("fontFamily", it.fontFamily)
                     }
                 }
             }

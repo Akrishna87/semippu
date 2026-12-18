@@ -197,14 +197,15 @@ adb shell input keyevent KEYCODE_BACK
 wait_for home4 'content-desc="Appearance"' 15 "home has no Appearance button"
 tap home4 "Appearance"
 wait_for appearance 'text="Text size"' 15 "the Appearance screen didn't open"
-tap appearance "Blue"
+tap appearance "Ocean"
 sleep 1
 tap appearance "Large"
-wait_for appearance-large 'text="Black"' 15 "the Appearance screen has no Black background"
-tap appearance-large "Black"
+sleep 1
+wait_for appearance-large 'text="Pure black"' 15 "the Appearance screen has no Pure black theme"
+tap appearance-large "Pure black"
 sleep 1
 shot 09-appearance
-# The choice is kept: start the app afresh and it's still blue, in large text, on black.
+# The choice is kept: start the app afresh and it's still ocean blue, in large text, on black.
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
 wait_for home5 'text="Selvam"' 30 "the app didn't start again"

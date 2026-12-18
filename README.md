@@ -4,8 +4,7 @@ Selvam means "wealth" in Tamil. It works out what India's popular savings scheme
 government's current rates, with a year-by-year table of what goes in, the opening balance, the interest and
 the balance, so you can see the money compound. A Loans tab works out the EMI on a home, car
 or personal loan, and how many months and how much interest a part payment saves. The palette button on the
-home screen picks one of 13 colours, the background (follow the phone,
-light, dark or pure black) and the text size. The app has no `INTERNET` permission:
+home screen sets the theme (light, dark or pure black), the app colour, the text size and the font. The app has no `INTERNET` permission:
 nothing you type leaves the phone.
 
 **Download:** the latest build is the `Selvam.apk` in the

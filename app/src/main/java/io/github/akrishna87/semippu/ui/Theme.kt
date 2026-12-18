@@ -3,551 +3,170 @@ package io.github.akrishna87.semippu.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 
-/** The app's colours. Each has a light and a dark version; the phone's setting picks between them. */
-enum class Accent(val label: String, val light: ColorScheme, val dark: ColorScheme) {
-    GREEN(
-        "Green",
-        lightColorScheme(
-            primary = Color(0xFF1B6B3A),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFA6F4B5),
-            onPrimaryContainer = Color(0xFF00210C),
-            secondary = Color(0xFF506352),
-            secondaryContainer = Color(0xFFD3E8D3),
-            onSecondaryContainer = Color(0xFF0E1F12),
-            background = Color(0xFFFBFDF7),
-            surface = Color(0xFFFBFDF7),
-            surfaceVariant = Color(0xFFDDE5DA),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFEFF5EF),
-            surfaceContainer = Color(0xFFE9F0E9),
-            surfaceContainerHigh = Color(0xFFE3EAE4),
-            surfaceContainerHighest = Color(0xFFDEE4DE),
-        ),
-        darkColorScheme(
-            primary = Color(0xFF8BD79B),
-            onPrimary = Color(0xFF00391A),
-            primaryContainer = Color(0xFF005227),
-            onPrimaryContainer = Color(0xFFA6F4B5),
-            secondary = Color(0xFFB7CCB8),
-            secondaryContainer = Color(0xFF394B3C),
-            onSecondaryContainer = Color(0xFFD3E8D3),
-            background = Color(0xFF262B27),
-            surface = Color(0xFF262B27),
-            surfaceVariant = Color(0xFF414941),
-            surfaceContainerLowest = Color(0xFF1C211C),
-            surfaceContainerLow = Color(0xFF262B27),
-            surfaceContainer = Color(0xFF2D322D),
-            surfaceContainerHigh = Color(0xFF353A36),
-            surfaceContainerHighest = Color(0xFF3E433E),
-        ),
-    ),
+// The same look as Sievr: white and slate in light, deep navy in dark, with Selvam's green as the accent.
+private val Light = lightColorScheme(
+    primary = Color(0xFF1B6B3A),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD5F5DD),
+    onPrimaryContainer = Color(0xFF00210C),
+    secondary = Color(0xFF334155),
+    secondaryContainer = Color(0xFFE2E8F0),
+    onSecondaryContainer = Color(0xFF0F172A),
+    tertiary = Color(0xFFB45309),
+    background = Color(0xFFF8FAFC),
+    surface = Color.White,
+    surfaceVariant = Color(0xFFF1F5F9),
+    surfaceContainer = Color(0xFFF1F5F9),
+    surfaceContainerHigh = Color(0xFFE9EEF3),
+    surfaceContainerLow = Color(0xFFF6F8FA),
+    outline = Color(0xFFCBD5E1),
+    outlineVariant = Color(0xFFE2E8F0),
+)
 
-    OLIVE(
-        "Olive",
-        lightColorScheme(
-            primary = Color(0xFF586405),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFE3E7AC),
-            onPrimaryContainer = Color(0xFF1C1D01),
-            secondary = Color(0xFF5F6046),
-            secondaryContainer = Color(0xFFE4E5C6),
-            onSecondaryContainer = Color(0xFF1C1D01),
-            background = Color(0xFFFDFDF5),
-            surface = Color(0xFFFDFDF5),
-            surfaceVariant = Color(0xFFE3E3D4),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFF4F4EC),
-            surfaceContainer = Color(0xFFEEEEE6),
-            surfaceContainerHigh = Color(0xFFE9E9E1),
-            surfaceContainerHighest = Color(0xFFE3E3DB),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFC7CA91),
-            onPrimary = Color(0xFF2E3401),
-            primaryContainer = Color(0xFF424B00),
-            onPrimaryContainer = Color(0xFFE3E7AC),
-            secondary = Color(0xFFC8C9AA),
-            secondaryContainer = Color(0xFF47482F),
-            onSecondaryContainer = Color(0xFFE4E5C6),
-            background = Color(0xFF2A2A25),
-            surface = Color(0xFF2A2A25),
-            surfaceVariant = Color(0xFF47483B),
-            surfaceContainerLowest = Color(0xFF20201A),
-            surfaceContainerLow = Color(0xFF2A2A25),
-            surfaceContainer = Color(0xFF31312B),
-            surfaceContainerHigh = Color(0xFF393933),
-            surfaceContainerHighest = Color(0xFF42433C),
-        ),
-    ),
-
-    AMBER(
-        "Amber",
-        lightColorScheme(
-            primary = Color(0xFF7C5803),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFDEAE),
-            onPrimaryContainer = Color(0xFF261A01),
-            secondary = Color(0xFF6C5C45),
-            secondaryContainer = Color(0xFFF4E0C5),
-            onSecondaryContainer = Color(0xFF261A01),
-            background = Color(0xFFFFFCF8),
-            surface = Color(0xFFFFFCF8),
-            surfaceVariant = Color(0xFFECE1D3),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFF8F3EC),
-            surfaceContainer = Color(0xFFF3EDE6),
-            surfaceContainerHigh = Color(0xFFEDE7E1),
-            surfaceContainerHighest = Color(0xFFE7E2DB),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFE3C190),
-            onPrimary = Color(0xFF412D00),
-            primaryContainer = Color(0xFF5E4100),
-            onPrimaryContainer = Color(0xFFFFDEAE),
-            secondary = Color(0xFFD7C4A9),
-            secondaryContainer = Color(0xFF53442E),
-            onSecondaryContainer = Color(0xFFF4E0C5),
-            background = Color(0xFF2D2924),
-            surface = Color(0xFF2D2924),
-            surfaceVariant = Color(0xFF4E463B),
-            surfaceContainerLowest = Color(0xFF231F1A),
-            surfaceContainerLow = Color(0xFF2D2924),
-            surfaceContainer = Color(0xFF34302B),
-            surfaceContainerHigh = Color(0xFF3D3933),
-            surfaceContainerHighest = Color(0xFF46413C),
-        ),
-    ),
-
-    ORANGE(
-        "Orange",
-        lightColorScheme(
-            primary = Color(0xFF934A1D),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFDBC9),
-            onPrimaryContainer = Color(0xFF2E1500),
-            secondary = Color(0xFF745849),
-            secondaryContainer = Color(0xFFFEDCCA),
-            onSecondaryContainer = Color(0xFF2C1605),
-            background = Color(0xFFFFFBFA),
-            surface = Color(0xFFFFFBFA),
-            surfaceVariant = Color(0xFFF1DFD6),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFBF2ED),
-            surfaceContainer = Color(0xFFF5ECE8),
-            surfaceContainerHigh = Color(0xFFEFE6E2),
-            surfaceContainerHighest = Color(0xFFEAE1DC),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFF5BA9A),
-            onPrimary = Color(0xFF532201),
-            primaryContainer = Color(0xFF773204),
-            onPrimaryContainer = Color(0xFFFFDBC9),
-            secondary = Color(0xFFE1C0AE),
-            secondaryContainer = Color(0xFF5B4133),
-            onSecondaryContainer = Color(0xFFFEDCCA),
-            background = Color(0xFF2F2925),
-            surface = Color(0xFF2F2925),
-            surfaceVariant = Color(0xFF52443D),
-            surfaceContainerLowest = Color(0xFF241E1B),
-            surfaceContainerLow = Color(0xFF2F2925),
-            surfaceContainer = Color(0xFF362F2C),
-            surfaceContainerHigh = Color(0xFF3F3834),
-            surfaceContainerHighest = Color(0xFF48413D),
-        ),
-    ),
-
-    RED(
-        "Red",
-        lightColorScheme(
-            primary = Color(0xFFA13E37),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFDAD5),
-            onPrimaryContainer = Color(0xFF3C0801),
-            secondary = Color(0xFF785651),
-            secondaryContainer = Color(0xFFFFDAD5),
-            onSecondaryContainer = Color(0xFF2F1410),
-            background = Color(0xFFFEFCFB),
-            surface = Color(0xFFFEFCFB),
-            surfaceVariant = Color(0xFFF3DEDB),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFCF1F0),
-            surfaceContainer = Color(0xFFF6EBEA),
-            surfaceContainerHigh = Color(0xFFF1E6E4),
-            surfaceContainerHighest = Color(0xFFEBE0DE),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFFEB4AA),
-            onPrimary = Color(0xFF67030C),
-            primaryContainer = Color(0xFF842421),
-            onPrimaryContainer = Color(0xFFFFDAD5),
-            secondary = Color(0xFFE6BDB7),
-            secondaryContainer = Color(0xFF5F3E3A),
-            onSecondaryContainer = Color(0xFFFFDAD5),
-            background = Color(0xFF302827),
-            surface = Color(0xFF302827),
-            surfaceVariant = Color(0xFF544340),
-            surfaceContainerLowest = Color(0xFF251E1D),
-            surfaceContainerLow = Color(0xFF302827),
-            surfaceContainer = Color(0xFF372F2D),
-            surfaceContainerHigh = Color(0xFF403736),
-            surfaceContainerHighest = Color(0xFF49403F),
-        ),
-    ),
-
-    ROSE(
-        "Rose",
-        lightColorScheme(
-            primary = Color(0xFFA43753),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFD9DE),
-            onPrimaryContainer = Color(0xFF3F0015),
-            secondary = Color(0xFF79555A),
-            secondaryContainer = Color(0xFFFFD9DE),
-            onSecondaryContainer = Color(0xFF301218),
-            background = Color(0xFFFEFBFC),
-            surface = Color(0xFFFEFBFC),
-            surfaceVariant = Color(0xFFF3DDE0),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFCF1F2),
-            surfaceContainer = Color(0xFFF6EBED),
-            surfaceContainerHigh = Color(0xFFF1E6E7),
-            surfaceContainerHighest = Color(0xFFEBE0E1),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFFFB2BE),
-            onPrimary = Color(0xFF660127),
-            primaryContainer = Color(0xFF88193C),
-            onPrimaryContainer = Color(0xFFFFD9DE),
-            secondary = Color(0xFFE6BCC2),
-            secondaryContainer = Color(0xFF5F3D43),
-            onSecondaryContainer = Color(0xFFFFD9DE),
-            background = Color(0xFF302829),
-            surface = Color(0xFF302829),
-            surfaceVariant = Color(0xFF544245),
-            surfaceContainerLowest = Color(0xFF251E1F),
-            surfaceContainerLow = Color(0xFF302829),
-            surfaceContainer = Color(0xFF372E2F),
-            surfaceContainerHigh = Color(0xFF403738),
-            surfaceContainerHighest = Color(0xFF494041),
-        ),
-    ),
-
-    PINK(
-        "Pink",
-        lightColorScheme(
-            primary = Color(0xFF9B3A74),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFED8EB),
-            onPrimaryContainer = Color(0xFF3C0028),
-            secondary = Color(0xFF745665),
-            secondaryContainer = Color(0xFFFDD9EB),
-            onSecondaryContainer = Color(0xFF2D1321),
-            background = Color(0xFFFFFBFD),
-            surface = Color(0xFFFFFBFD),
-            surfaceVariant = Color(0xFFF0DEE7),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFAF1F6),
-            surfaceContainer = Color(0xFFF5EBF0),
-            surfaceContainerHigh = Color(0xFFEFE6EA),
-            surfaceContainerHighest = Color(0xFFE9E0E4),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFF5B3D6),
-            onPrimary = Color(0xFF620142),
-            primaryContainer = Color(0xFF7F1F5B),
-            onPrimaryContainer = Color(0xFFFED8EB),
-            secondary = Color(0xFFE0BDCE),
-            secondaryContainer = Color(0xFF5B3E4D),
-            onSecondaryContainer = Color(0xFFFDD9EB),
-            background = Color(0xFF2F282B),
-            surface = Color(0xFF2F282B),
-            surfaceVariant = Color(0xFF51434A),
-            surfaceContainerLowest = Color(0xFF241E21),
-            surfaceContainerLow = Color(0xFF2F282B),
-            surfaceContainer = Color(0xFF352E32),
-            surfaceContainerHigh = Color(0xFF3E373B),
-            surfaceContainerHighest = Color(0xFF474044),
-        ),
-    ),
-
-    PURPLE(
-        "Purple",
-        lightColorScheme(
-            primary = Color(0xFF794B96),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFF2DAFF),
-            onPrimaryContainer = Color(0xFF2D034A),
-            secondary = Color(0xFF685971),
-            secondaryContainer = Color(0xFFEFDCF8),
-            onSecondaryContainer = Color(0xFF23162B),
-            background = Color(0xFFFEFBFF),
-            surface = Color(0xFFFEFBFF),
-            surfaceVariant = Color(0xFFE9DFED),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFF7F2F9),
-            surfaceContainer = Color(0xFFF1ECF3),
-            surfaceContainerHigh = Color(0xFFEBE6ED),
-            surfaceContainerHighest = Color(0xFFE6E1E8),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFDCBAEE),
-            onPrimary = Color(0xFF461B63),
-            primaryContainer = Color(0xFF5F337C),
-            onPrimaryContainer = Color(0xFFF2DAFF),
-            secondary = Color(0xFFD2C0DC),
-            secondaryContainer = Color(0xFF504158),
-            onSecondaryContainer = Color(0xFFEFDCF8),
-            background = Color(0xFF2C292E),
-            surface = Color(0xFF2C292E),
-            surfaceVariant = Color(0xFF4C444F),
-            surfaceContainerLowest = Color(0xFF221E23),
-            surfaceContainerLow = Color(0xFF2C292E),
-            surfaceContainer = Color(0xFF332F34),
-            surfaceContainerHigh = Color(0xFF3C383D),
-            surfaceContainerHighest = Color(0xFF454146),
-        ),
-    ),
-
-    INDIGO(
-        "Indigo",
-        lightColorScheme(
-            primary = Color(0xFF5157A6),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFE2DFFF),
-            onPrimaryContainer = Color(0xFF00174C),
-            secondary = Color(0xFF5D5C76),
-            secondaryContainer = Color(0xFFE2DFFE),
-            onSecondaryContainer = Color(0xFF19192F),
-            background = Color(0xFFFCFCFF),
-            surface = Color(0xFFFCFCFF),
-            surfaceVariant = Color(0xFFE2E1F0),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFF4F3FA),
-            surfaceContainer = Color(0xFFEEEDF5),
-            surfaceContainerHigh = Color(0xFFE8E7EF),
-            surfaceContainerHighest = Color(0xFFE2E2E9),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFC4C1F9),
-            onPrimary = Color(0xFF152A71),
-            primaryContainer = Color(0xFF35408B),
-            onPrimaryContainer = Color(0xFFE2DFFF),
-            secondary = Color(0xFFC6C3E1),
-            secondaryContainer = Color(0xFF46445D),
-            onSecondaryContainer = Color(0xFFE2DFFE),
-            background = Color(0xFF2A292F),
-            surface = Color(0xFF2A292F),
-            surfaceVariant = Color(0xFF474552),
-            surfaceContainerLowest = Color(0xFF1F1F24),
-            surfaceContainerLow = Color(0xFF2A292F),
-            surfaceContainer = Color(0xFF303036),
-            surfaceContainerHigh = Color(0xFF39383E),
-            surfaceContainerHighest = Color(0xFF424148),
-        ),
-    ),
-
-    BLUE(
-        "Blue",
-        lightColorScheme(
-            primary = Color(0xFF185EAC),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFD9E2FE),
-            onPrimaryContainer = Color(0xFF001C3B),
-            secondary = Color(0xFF545E78),
-            secondaryContainer = Color(0xFFD9E2FE),
-            onSecondaryContainer = Color(0xFF0F1B31),
-            background = Color(0xFFFBFCFF),
-            surface = Color(0xFFFBFCFF),
-            surfaceVariant = Color(0xFFDEE2F1),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFF1F3FB),
-            surfaceContainer = Color(0xFFECEEF5),
-            surfaceContainerHigh = Color(0xFFE6E8F0),
-            surfaceContainerHighest = Color(0xFFE0E2EA),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFB1C6FD),
-            onPrimary = Color(0xFF00315F),
-            primaryContainer = Color(0xFF004787),
-            onPrimaryContainer = Color(0xFFD9E2FE),
-            secondary = Color(0xFFBCC6E4),
-            secondaryContainer = Color(0xFF3D465F),
-            onSecondaryContainer = Color(0xFFD9E2FE),
-            background = Color(0xFF282A2F),
-            surface = Color(0xFF282A2F),
-            surfaceVariant = Color(0xFF434653),
-            surfaceContainerLowest = Color(0xFF1E1F25),
-            surfaceContainerLow = Color(0xFF282A2F),
-            surfaceContainer = Color(0xFF2E3036),
-            surfaceContainerHigh = Color(0xFF37393F),
-            surfaceContainerHighest = Color(0xFF404248),
-        ),
-    ),
-
-    CYAN(
-        "Cyan",
-        lightColorScheme(
-            primary = Color(0xFF076780),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFBAEAFF),
-            onPrimaryContainer = Color(0xFF011F28),
-            secondary = Color(0xFF3D6473),
-            secondaryContainer = Color(0xFFC0E9FB),
-            onSecondaryContainer = Color(0xFF011F28),
-            background = Color(0xFFF9FDFE),
-            surface = Color(0xFFF9FDFE),
-            surfaceVariant = Color(0xFFD2E6EF),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFECF5FA),
-            surfaceContainer = Color(0xFFE6EFF4),
-            surfaceContainerHigh = Color(0xFFE0EAEE),
-            surfaceContainerHighest = Color(0xFFDBE4E8),
-        ),
-        darkColorScheme(
-            primary = Color(0xFF7BD2F3),
-            onPrimary = Color(0xFF003544),
-            primaryContainer = Color(0xFF034D62),
-            onPrimaryContainer = Color(0xFFBAEAFF),
-            secondary = Color(0xFFA5CDDE),
-            secondaryContainer = Color(0xFF234C5B),
-            onSecondaryContainer = Color(0xFFC0E9FB),
-            background = Color(0xFF242B2E),
-            surface = Color(0xFF242B2E),
-            surfaceVariant = Color(0xFF394951),
-            surfaceContainerLowest = Color(0xFF192124),
-            surfaceContainerLow = Color(0xFF242B2E),
-            surfaceContainer = Color(0xFF2A3235),
-            surfaceContainerHigh = Color(0xFF333A3E),
-            surfaceContainerHighest = Color(0xFF3C4347),
-        ),
-    ),
-
-    TEAL(
-        "Teal",
-        lightColorScheme(
-            primary = Color(0xFF04696C),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFF90F2F5),
-            onPrimaryContainer = Color(0xFF012021),
-            secondary = Color(0xFF396667),
-            secondaryContainer = Color(0xFFBCEBEC),
-            onSecondaryContainer = Color(0xFF012021),
-            background = Color(0xFFF3FEFF),
-            surface = Color(0xFFF3FEFF),
-            surfaceVariant = Color(0xFFD0E7E7),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFEAF6F6),
-            surfaceContainer = Color(0xFFE5F0F0),
-            surfaceContainerHigh = Color(0xFFDFEAEA),
-            surfaceContainerHighest = Color(0xFFD9E5E5),
-        ),
-        darkColorScheme(
-            primary = Color(0xFF73D6D8),
-            onPrimary = Color(0xFF003738),
-            primaryContainer = Color(0xFF024F51),
-            onPrimaryContainer = Color(0xFF90F2F5),
-            secondary = Color(0xFFA0CFD0),
-            secondaryContainer = Color(0xFF204D4F),
-            onSecondaryContainer = Color(0xFFBCEBEC),
-            background = Color(0xFF232C2C),
-            surface = Color(0xFF232C2C),
-            surfaceVariant = Color(0xFF374A4B),
-            surfaceContainerLowest = Color(0xFF192121),
-            surfaceContainerLow = Color(0xFF232C2C),
-            surfaceContainer = Color(0xFF293232),
-            surfaceContainerHigh = Color(0xFF323B3B),
-            surfaceContainerHighest = Color(0xFF3B4444),
-        ),
-    ),
-
-    SLATE(
-        "Slate",
-        lightColorScheme(
-            primary = Color(0xFF52606E),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFD5E4F5),
-            onPrimaryContainer = Color(0xFF0F1D29),
-            secondary = Color(0xFF575F68),
-            secondaryContainer = Color(0xFFDBE3ED),
-            onSecondaryContainer = Color(0xFF151C23),
-            background = Color(0xFFFAFCFF),
-            surface = Color(0xFFFAFCFF),
-            surfaceVariant = Color(0xFFD8E4F1),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFEEF4FB),
-            surfaceContainer = Color(0xFFE9EEF5),
-            surfaceContainerHigh = Color(0xFFE3E9EF),
-            surfaceContainerHighest = Color(0xFFDDE3EA),
-        ),
-        darkColorScheme(
-            primary = Color(0xFFB9C8D8),
-            onPrimary = Color(0xFF24323F),
-            primaryContainer = Color(0xFF3B4856),
-            onPrimaryContainer = Color(0xFFD5E4F5),
-            secondary = Color(0xFFBFC7D1),
-            secondaryContainer = Color(0xFF404850),
-            onSecondaryContainer = Color(0xFFDBE3ED),
-            background = Color(0xFF262A2F),
-            surface = Color(0xFF262A2F),
-            surfaceVariant = Color(0xFF3D4853),
-            surfaceContainerLowest = Color(0xFF1C2025),
-            surfaceContainerLow = Color(0xFF262A2F),
-            surfaceContainer = Color(0xFF2C3136),
-            surfaceContainerHigh = Color(0xFF353A3F),
-            surfaceContainerHighest = Color(0xFF3E4348),
-        ),
-    );
-}
-
-/** Text size, on top of the size set in the phone's own settings. */
-enum class TextSize(val label: String, val scale: Float) {
-    SMALL("Small", 0.9f), NORMAL("Normal", 1f), LARGE("Large", 1.15f), EXTRA_LARGE("Extra large", 1.3f),
-}
-
-/** Light or dark. Dark is charcoal grey; Black has a pure black background, which saves battery on AMOLED screens. */
-enum class Background(val label: String) {
-    SYSTEM("System"), LIGHT("Light"), DARK("Dark"), BLACK("Black");
-
-    fun isDark(phoneIsDark: Boolean) = when (this) {
-        SYSTEM -> phoneIsDark
-        LIGHT -> false
-        DARK, BLACK -> true
-    }
-}
+private val Dark = darkColorScheme(
+    primary = Color(0xFF8BD79B),
+    onPrimary = Color(0xFF00391A),
+    primaryContainer = Color(0xFF14432A),
+    onPrimaryContainer = Color(0xFFD5F5DD),
+    secondary = Color(0xFFCBD5E1),
+    secondaryContainer = Color(0xFF1E293B),
+    onSecondaryContainer = Color(0xFFE2E8F0),
+    tertiary = Color(0xFFFBBF24),
+    background = Color(0xFF0B1220),
+    surface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFF1E293B),
+    surfaceContainer = Color(0xFF152033),
+    surfaceContainerHigh = Color(0xFF1E293B),
+    surfaceContainerLow = Color(0xFF111A2B),
+    outline = Color(0xFF334155),
+    outlineVariant = Color(0xFF1E293B),
+)
 
 /** What the person chose on the Appearance screen. */
 data class Appearance(
-    val accent: Accent = Accent.GREEN,
-    val textSize: TextSize = TextSize.NORMAL,
-    val background: Background = Background.SYSTEM,
+    /** "system", "light", "dark" or "black". */
+    val theme: String = "system",
+    /** Accent colour (ARGB) for the whole app, 0 for Selvam's green. */
+    val skinColor: Long = 0L,
+    /** How much of the accent washes into backgrounds: 0 off, 1 light, 2 strong. */
+    val skinTint: Int = 1,
+    /** Text size multiplier, on top of the phone's own. */
+    val fontScale: Float = 1f,
+    /** One of [fontChoices]. */
+    val fontFamily: String = "system",
 ) {
     @Composable
-    fun isDark() = background.isDark(isSystemInDarkTheme())
+    fun isDark() = when (theme) {
+        "dark", "black" -> true
+        "light" -> false
+        else -> isSystemInDarkTheme()
+    }
 }
 
 @Composable
 fun SemippuTheme(appearance: Appearance, content: @Composable () -> Unit) {
+    val dark = appearance.isDark()
+    val base = Typography()
+    val family = fontFamilyFor(appearance.fontFamily)
+    fun TextStyle.f() = copy(fontFamily = family)
+    val typography = base.copy(
+        displayLarge = base.displayLarge.f(), displayMedium = base.displayMedium.f(), displaySmall = base.displaySmall.f(),
+        headlineLarge = base.headlineLarge.f(), headlineMedium = base.headlineMedium.f(), headlineSmall = base.headlineSmall.f(),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold).f(),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold).f(),
+        titleSmall = base.titleSmall.f(),
+        bodyLarge = base.bodyLarge.f(), bodyMedium = base.bodyMedium.f(), bodySmall = base.bodySmall.f(),
+        labelLarge = base.labelLarge.f(), labelMedium = base.labelMedium.f(),
+        labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp).f(),
+    )
+    // Text size multiplies the phone's own font scale, so Android's accessibility setting still counts.
     val density = LocalDensity.current
-    val fontScale = density.fontScale * appearance.textSize.scale
-    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-        val accent = appearance.accent
-        val colors = when {
-            appearance.background == Background.BLACK -> accent.dark.copy(
-                background = Color.Black, surface = Color.Black,
-                surfaceContainerLowest = Color.Black, surfaceContainerLow = Color.Black,
-            )
-            appearance.isDark() -> accent.dark
-            else -> accent.light
-        }
-        MaterialTheme(colorScheme = colors, content = content)
+    val scaled = Density(density.density, density.fontScale * appearance.fontScale.coerceIn(0.8f, 1.5f))
+    CompositionLocalProvider(LocalDensity provides scaled) {
+        var scheme = if (dark) Dark else Light
+        if (appearance.theme == "black") scheme = scheme.copy(
+            background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0A0A0A), surfaceContainer = Color(0xFF121212), surfaceContainerHigh = Color(0xFF1A1A1A),
+            surfaceContainerHighest = Color(0xFF222222), surfaceVariant = Color(0xFF1A1A1A),
+        )
+        if (appearance.skinColor != 0L) scheme = skinned(scheme, Color(appearance.skinColor), appearance.skinTint)
+        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
     }
+}
+
+val themeChoices = listOf("system" to "Follow phone", "light" to "Light", "dark" to "Dark", "black" to "Pure black")
+
+/** The fonts people can pick: all ship with Android, so nothing is downloaded. */
+val fontChoices = listOf(
+    "system" to "System",
+    "serif" to "Serif",
+    "condensed" to "Condensed",
+    "mono" to "Monospace",
+    "handwritten" to "Handwritten",
+)
+
+fun fontFamilyFor(id: String): FontFamily = when (id) {
+    "serif" -> FontFamily.Serif
+    "mono" -> FontFamily.Monospace
+    "handwritten" -> FontFamily.Cursive
+    "condensed" -> FontFamily(
+        androidx.compose.ui.text.font.Typeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)),
+    )
+    else -> FontFamily.Default
+}
+
+/** Text size choices: label to multiplier. */
+val textSizeChoices = listOf("Small" to 0.9f, "Default" to 1f, "Large" to 1.15f, "Extra large" to 1.3f)
+
+/** App colours: an accent for the whole app. 0 is Selvam's own green. */
+val skinChoices: List<Pair<Long, String>> = listOf(
+    0L to "Green", 0xFF1565C0 to "Ocean", 0xFF6A1B9A to "Royal", 0xFFAD1457 to "Rose", 0xFFEF6C00 to "Sunset",
+    0xFF0F766E to "Teal", 0xFFC62828 to "Ruby", 0xFF00838F to "Lagoon", 0xFF5D4037 to "Coffee", 0xFF455A64 to "Slate",
+    0xFFF9A825 to "Gold", 0xFF283593 to "Indigo",
+)
+
+/** What each colour choice looks like as a swatch (green for the default). */
+fun skinSwatch(color: Long): Color = if (color == 0L) Color(0xFF1B6B3A) else Color(color)
+
+/**
+ * [base] recoloured around [c]: it becomes the accent (buttons, tabs, chips), and with [tint] 1 (light) or 2 (strong)
+ * the backgrounds, bars and cards take on a wash of it.
+ */
+fun skinned(base: ColorScheme, c: Color, tint: Int): ColorScheme {
+    val dark = base.surface.luminance() < 0.5f
+    // A dark colour on a dark page is lifted so it stays visible.
+    val accent = if (dark) lerp(c, Color.White, 0.35f) else c
+    val amount = when (tint) { 0 -> 0f; 1 -> if (dark) 0.10f else 0.07f; else -> if (dark) 0.20f else 0.16f }
+    fun wash(x: Color, k: Float = 1f) = lerp(x, c, (amount * k).coerceAtMost(0.5f))
+    return base.copy(
+        primary = accent,
+        onPrimary = if (accent.luminance() > 0.5f) Color.Black else Color.White,
+        primaryContainer = lerp(base.surface, c, if (dark) 0.35f else 0.22f),
+        onPrimaryContainer = base.onSurface,
+        secondaryContainer = lerp(base.surface, c, if (dark) 0.32f else 0.20f),
+        onSecondaryContainer = base.onSurface,
+        background = wash(base.background),
+        surface = wash(base.surface),
+        surfaceVariant = wash(base.surfaceVariant, 1.3f),
+        surfaceContainerLowest = wash(base.surfaceContainerLowest),
+        surfaceContainerLow = wash(base.surfaceContainerLow, 1.3f),
+        surfaceContainer = wash(base.surfaceContainer, 1.4f),
+        surfaceContainerHigh = wash(base.surfaceContainerHigh, 1.5f),
+        surfaceContainerHighest = wash(base.surfaceContainerHighest, 1.6f),
+    )
 }
