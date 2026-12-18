@@ -84,7 +84,7 @@ fun AppearanceScreen(appearance: Appearance, onChange: (Appearance) -> Unit, onB
             }
             item {
                 Text(
-                    "System follows your phone's light or dark setting. Black saves battery on AMOLED screens.",
+                    "System follows your phone's light or dark setting. Dark is charcoal grey; Black is pure black, which saves battery on AMOLED screens.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
