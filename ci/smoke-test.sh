@@ -215,7 +215,7 @@ echo "PASS: appearance"
 # Bonds: ₹1 lakh at a 7.5% coupon pays ₹3,750 every half year.
 for _ in 1 2 3 4; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
 wait_for bonds-home 'text="Bonds"' 15 "home doesn't list Bonds"
-tap bonds-home "Bonds"
+tap bonds-home "Government and company bonds"
 wait_for bonds 'text="₹3,750 every half year"' 15 "₹1 lakh of a 7.5% bond doesn't pay ₹3,750 every half year"
 shot 11-bonds
 echo "PASS: bonds"
