@@ -166,7 +166,7 @@ fun MetalScreen(rates: MetalRates, status: String?, refreshing: Boolean, onRefre
                     val v = rates.perGram.getValue(x.key)
                     Line(x.name, perGram(v))
                     if (x.key == "gold22") {
-                        Line("  1 sovereign (8 g) of 22K", rupees(v * GRAMS_PER_SOVEREIGN))
+                        Line("1 sovereign (8 g) of 22K", rupees(v * GRAMS_PER_SOVEREIGN))
                     }
                 }
                 Text(
