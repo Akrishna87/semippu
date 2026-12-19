@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only to download the bank rates file from GitHub. The calculators work on the phone, and nothing typed
+    <!-- Only to download the bank and metal rates files from GitHub. The calculators work on the phone, and nothing typed
          into them is sent anywhere. -->
     <uses-permission android:name="android.permission.INTERNET" />
 

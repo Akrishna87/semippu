@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Percent
@@ -52,7 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.akrishna87.semippu.BankStore
 import io.github.akrishna87.semippu.Field
+import io.github.akrishna87.semippu.MetalStore
 import io.github.akrishna87.semippu.bankRefreshDue
+import io.github.akrishna87.semippu.guides
+import io.github.akrishna87.semippu.metalRefreshDue
 import kotlinx.coroutines.launch
 import io.github.akrishna87.semippu.Rates
 import io.github.akrishna87.semippu.Result
@@ -92,26 +96,59 @@ fun SemippuRoot(appearance: Appearance, onAppearance: (Appearance) -> Unit) {
     }
     LaunchedEffect(Unit) { if (bankRefreshDue(store.lastChecked)) refresh(quiet = true) }
 
+    // Metal rates change every day: downloaded on open when the phone's copy is over 6 hours old, or when asked.
+    val metalStore = remember { MetalStore(context.applicationContext) }
+    var metalRates by remember { mutableStateOf(metalStore.load()) }
+    var metalRefreshing by remember { mutableStateOf(false) }
+    var metalStatus by remember { mutableStateOf<String?>(null) }
+    fun refreshMetals(quiet: Boolean) {
+        if (metalRefreshing) return
+        metalRefreshing = true
+        scope.launch {
+            metalStatus = try {
+                metalRates = metalStore.refresh()
+                "Up to date: rates as of ${day(metalRates.asOf)}"
+            } catch (e: Exception) {
+                if (quiet) null else "Couldn't download today's rates. Check your internet and try again."
+            }
+            metalRefreshing = false
+        }
+    }
+    LaunchedEffect(Unit) { if (metalRefreshDue(metalStore.lastChecked)) refreshMetals(quiet = true) }
+
     val scheme = schemes.firstOrNull { it.id == openId }
     val loanType = loanTypes.firstOrNull { it.id == openId }
     val bank = bankRates.banks.firstOrNull { BANK + it.id == openId }
+    val guide = guides.firstOrNull { it.id == openId }
     BackHandler(enabled = openId != null) { openId = null }
     when {
         scheme != null -> CalculatorScreen(scheme) { openId = null }
         loanType != null -> LoanScreen(loanType) { openId = null }
         bank != null -> BankScreen(bank, bankRates) { openId = null }
+        guide != null -> GuideScreen(guide) { openId = null }
+        openId == METALS -> MetalScreen(metalRates, metalStatus, metalRefreshing, { refreshMetals(quiet = false) }) { openId = null }
+        openId == UDS -> UdsScreen { openId = null }
         openId == APPEARANCE -> AppearanceScreen(appearance, onAppearance) { openId = null }
-        else -> HomeScreen(tab, { tab = it }, { openId = it }) { padding ->
+        else -> HomeScreen(
+            tab, { tab = it }, { openId = it },
+            invest = { padding -> InvestList(padding, metalRates) { openId = it } },
+        ) { padding ->
             BankList(padding, bankRates, status, refreshing, { refresh(quiet = false) }) { openId = it }
         }
     }
 }
 
-enum class Tab { SAVINGS, LOANS, BANKS }
+enum class Tab { SAVINGS, LOANS, INVEST, BANKS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(tab: Tab, onTab: (Tab) -> Unit, onOpen: (String) -> Unit, banks: @Composable (PaddingValues) -> Unit) {
+private fun HomeScreen(
+    tab: Tab,
+    onTab: (Tab) -> Unit,
+    onOpen: (String) -> Unit,
+    invest: @Composable (PaddingValues) -> Unit,
+    banks: @Composable (PaddingValues) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -132,6 +169,10 @@ private fun HomeScreen(tab: Tab, onTab: (Tab) -> Unit, onOpen: (String) -> Unit,
                     icon = { Icon(Icons.Filled.AccountBalance, null) }, label = { Text("Loans") },
                 )
                 NavigationBarItem(
+                    selected = tab == Tab.INVEST, onClick = { onTab(Tab.INVEST) },
+                    icon = { Icon(Icons.AutoMirrored.Filled.TrendingUp, null) }, label = { Text("Investments") },
+                )
+                NavigationBarItem(
                     selected = tab == Tab.BANKS, onClick = { onTab(Tab.BANKS) },
                     icon = { Icon(Icons.Filled.Percent, null) }, label = { Text("Banks") },
                 )
@@ -141,6 +182,7 @@ private fun HomeScreen(tab: Tab, onTab: (Tab) -> Unit, onOpen: (String) -> Unit,
         when (tab) {
             Tab.SAVINGS -> SavingsList(padding, onOpen)
             Tab.LOANS -> LoanList(padding, onOpen)
+            Tab.INVEST -> invest(padding)
             Tab.BANKS -> banks(padding)
         }
     }

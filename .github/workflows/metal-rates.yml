@@ -1,0 +1,30 @@
+name: Metal rates
+
+# Today's gold, silver and platinum rates for the app's Investments tab. They change daily, so instead of
+# committing them (which would rebuild the APK each time) they go to the "metal-rates" release, where the app
+# downloads metals.json from.
+on:
+  schedule:
+    - cron: "17 5 * * *"    # 10:47 IST, after the morning rates are out
+    - cron: "47 11 * * *"   # 17:17 IST, after the afternoon revision
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch today's rates
+        run: python3 ci/metal_rates.py metals.json
+      - name: Upload them to the metal-rates release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view metal-rates > /dev/null 2>&1 || gh release create metal-rates --prerelease \
+            --title "Metal rates" \
+            --notes "Today's gold, silver and platinum rates per gram, which the Selvam app downloads. Updated twice a day."
+          gh release upload metal-rates metals.json --clobber

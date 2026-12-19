@@ -256,5 +256,39 @@ grep -q 'text="Home loan"' "$OUT/hdfc.xml" || fail "HDFC Bank's page doesn't sho
 shot 15-bank-hdfc
 echo "PASS: banks"
 
+# Investments: today's metal rates and the cost of a sovereign, the UDS calculator, and a guide.
+scroll_to() { # scroll_to <dump name> <grep -E pattern>: swipe up a step at a time until it shows
+  for _ in 1 2 3 4 5 6 7 8; do
+    dump "$1"
+    grep -qE "$2" "$OUT/$1.xml" && return
+    adb shell input swipe 540 1500 540 900 400; sleep 1
+  done
+}
+adb shell input keyevent KEYCODE_BACK
+wait_for home8 'text="Investments"' 15 "home has no Investments tab"
+tap home8 "Investments"
+wait_for invest 'rates and calculator' 15 "the Investments tab doesn't list the metal rates"
+tap invest "rates and calculator"
+wait_for metals 'text="1 sovereign \(8 g\) of 22K"' 15 "the metal rates don't show a sovereign's price"
+shot 16-metal-rates
+scroll_to metals-cost 'text="Metal value"'
+wait_for metals-cost 'text="Metal value"' 5 "the metal calculator shows no cost"
+shot 17-metal-cost
+echo "PASS: metal rates"
+adb shell input keyevent KEYCODE_BACK
+wait_for invest2 'text="UDS calculator"' 15 "the Investments tab doesn't list the UDS calculator"
+tap invest2 "UDS calculator"
+scroll_to uds 'text="400 sq ft"'
+wait_for uds 'text="400 sq ft"' 5 "4,800 sq ft of land shared by 14,400 sq ft of flats doesn't give a 1,200 sq ft flat 400 sq ft"
+shot 18-uds
+echo "PASS: UDS"
+adb shell input keyevent KEYCODE_BACK
+wait_for invest3 'text="Buying land"' 15 "the Investments tab doesn't list the land guide"
+tap invest3 "Buying land"
+scroll_to land 'Encumbrance Certificate'
+wait_for land 'Encumbrance Certificate' 5 "the land guide doesn't explain the EC"
+shot 19-land-guide
+echo "PASS: guides"
+
 adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
 echo "Smoke test passed."

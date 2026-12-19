@@ -6,10 +6,16 @@ the balance, so you can see the money compound. A Bonds calculator shows a bond'
 yield when bought above or below face value, with a short guide to the bonds Indians can buy. A Loans tab works out the
 EMI on a home, car, personal or jewellery loan or a loan against property, and how many months and how much interest a part payment saves. The palette button on the
 home screen sets the theme (light, dark or pure black), the app colour, the text size and the font. A Banks tab lists the savings, FD and RD rates and the home, car,
-personal, jewellery and property loan rates of 25 Indian banks.
+personal, jewellery and property loan rates of 25 Indian banks. An Investments tab has today's gold (24K, 22K, 18K),
+silver and platinum rates per gram in Chennai with a cost calculator (making charges and GST), a gold buying guide,
+guides to buying land and a flat or villa in Tamil Nadu (the loan steps, and every document to verify, what it is and
+where to get it), and a UDS calculator.
 
-The app uses the internet for one thing only: downloading the bank rates file (`app/src/main/assets/banks.json`)
-from this repository, once a quarter and when you tap Refresh. Nothing you type leaves the phone.
+The app uses the internet for one thing only: downloading two rates files. The bank rates
+(`app/src/main/assets/banks.json`) come from this repository, once a quarter and when you tap Refresh. The metal rates
+(`metals.json`) come from the `metal-rates` release, which the "Metal rates" workflow (`ci/metal_rates.py`) updates
+twice a day; the app fetches them when its copy is over 6 hours old and when you tap Refresh. Nothing you type leaves
+the phone.
 
 **Bank rates** are built by `ci/bank_rates.py` from rate comparison sites, at the start of each quarter. The app
 ships with the latest copy, so the Banks tab works offline too.
