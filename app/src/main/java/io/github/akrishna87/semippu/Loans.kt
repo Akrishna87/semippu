@@ -18,6 +18,19 @@ val loanTypes = listOf(
         "personal", "Personal loan", 500000.0, 11.0, 5,
         "Many lenders allow part payments only after the first 6 or 12 EMIs, and charge a fee for them.",
     ),
+    LoanType(
+        "gold", "Jewellery loan", 200000.0, 9.5, 1,
+        "A loan against your gold jewellery. Banks lend up to 75% of the gold's value, more for small loans (85% up " +
+            "to ₹2.5 lakh), and usually for up to 12 months. Many jewellery loans are repaid in one go at the end, " +
+            "with interest monthly or with the principal; this works out the EMI version. Part payments usually " +
+            "carry no charge.",
+    ),
+    LoanType(
+        "property", "Loan against property", 3000000.0, 9.75, 15,
+        "A mortgage loan on a house or shop you own, for any purpose. Lenders usually lend 50 to 70% of the " +
+            "property's market value, for up to 15 years, at a little more than home loan rates. Part payments on a " +
+            "floating-rate loan taken by an individual for personal use carry no charge.",
+    ),
 )
 
 enum class Every(val label: String) { ONCE("Once"), YEARLY("Every year"), MONTHLY("Every month") }

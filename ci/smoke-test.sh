@@ -212,5 +212,24 @@ wait_for home5 'text="Selvam"' 30 "the app didn't start again"
 shot 10-appearance-kept
 echo "PASS: appearance"
 
+# Bonds: ₹1 lakh at a 7.5% coupon pays ₹3,750 every half year.
+for _ in 1 2 3 4; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+wait_for bonds-home 'text="Bonds"' 15 "home doesn't list Bonds"
+tap bonds-home "Bonds"
+wait_for bonds 'text="₹3,750 every half year"' 15 "₹1 lakh of a 7.5% bond doesn't pay ₹3,750 every half year"
+shot 11-bonds
+echo "PASS: bonds"
+adb shell input keyevent KEYCODE_BACK
+
+# Jewellery loan: ₹2 lakh at 9.5% over a year is ₹17,537 a month.
+wait_for home6 'text="Loans"' 15 "home didn't come back"
+tap home6 "Loans"
+wait_for loans2 'text="Jewellery loan"' 15 "the Loans tab doesn't list the jewellery loan"
+grep -q 'text="Loan against property"' "$OUT/loans2.xml" || fail "the Loans tab doesn't list the loan against property"
+tap loans2 "Jewellery loan"
+wait_for gold 'text="₹17,537"' 15 "₹2 lakh at 9.5% over a year isn't ₹17,537 a month"
+shot 12-jewellery-loan
+echo "PASS: jewellery loan"
+
 adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
 echo "Smoke test passed."

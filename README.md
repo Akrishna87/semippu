@@ -2,8 +2,9 @@
 
 Selvam means "wealth" in Tamil. It works out what India's popular savings schemes pay, at the
 government's current rates, with a year-by-year table of what goes in, the opening balance, the interest and
-the balance, so you can see the money compound. A Loans tab works out the EMI on a home, car
-or personal loan, and how many months and how much interest a part payment saves. The palette button on the
+the balance, so you can see the money compound. A Bonds calculator shows a bond's interest and its
+yield when bought above or below face value, with a short guide to the bonds Indians can buy. A Loans tab works out the
+EMI on a home, car, personal or jewellery loan or a loan against property, and how many months and how much interest a part payment saves. The palette button on the
 home screen sets the theme (light, dark or pure black), the app colour, the text size and the font. The app has no `INTERNET` permission:
 nothing you type leaves the phone.
 

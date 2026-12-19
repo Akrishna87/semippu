@@ -307,4 +307,21 @@ class SchemesTest {
         assertEquals("7.1", plain(7.1))
         assertEquals("150000", plain(150000.0))
     }
+
+    @Test
+    fun bondPaysItsCouponAndYieldsMoreWhenBoughtCheap() {
+        val r = bond(100000.0, 7.5, 5, 2)
+        assertEquals(3750.0, r.payout!!, 1e-9)
+        assertEquals("every half year", r.payoutEvery)
+        assertEquals(37500.0, r.interest, 1e-6)
+        assertEquals(100000.0, r.maturity, 1e-9)
+        assertNull(r.note)
+        // At face value the yield is the coupon; below it, more; above it, less.
+        assertEquals(7.5, bondYield(100.0, 7.5, 5, 2), 1e-6)
+        assertTrue(bondYield(98.0, 7.5, 5, 2) > 7.5)
+        assertTrue(bondYield(102.0, 7.5, 5, 2) < 7.5)
+        val cheap = bond(100000.0, 7.5, 5, 2, 98.0)
+        assertEquals(98000.0, cheap.invested, 1e-6)
+        assertEquals("Bought at ₹98 for each ₹100, it yields 7.99% a year to maturity, against its 7.5% coupon.", cheap.note)
+    }
 }

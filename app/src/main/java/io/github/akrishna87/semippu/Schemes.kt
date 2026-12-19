@@ -311,6 +311,37 @@ val schemes = listOf(
             "do. Enter your bank's rate if it's different.",
     ) { rd(it.getValue("monthly"), it.getValue("months").toInt(), it.getValue("rate"), it["balance"] ?: 0.0) },
     Scheme(
+        "bond", "Bonds", "Government and company bonds", "Bonds",
+        listOf(
+            Field("amount", "Face value you buy (₹)", 100000.0, 1.0, 1e10),
+            Field("rate", "Coupon (% a year)", 7.5, 0.1, 30.0, hint = "The interest printed on the bond"),
+            Field("years", "Years to maturity", 5.0, 1.0, 40.0, step = 1.0),
+            Field("times", "Interest paid, times a year", 2.0, 1.0, 12.0, step = 1.0, hint = "1, 2, 4 or 12; most bonds pay twice"),
+            Field(
+                "price", "Price per ₹100 of face value", 100.0, 50.0, 150.0, optional = true,
+                hint = "Optional: what you pay on the exchange, if not ₹100",
+            ),
+        ),
+        "A bond is a loan you give to the government or a company. It pays a fixed interest, the coupon, on its " +
+            "face value, usually every half year, and pays the face value back when it matures.\n\n" +
+            "• Government securities (G-secs) and Treasury bills are the safest. Buy them through RBI Retail Direct " +
+            "or a broker. State government bonds (SDLs) pay a little more.\n" +
+            "• RBI Floating Rate Savings Bonds: 7 years, interest every half year at NSC's rate plus 0.35% " +
+            "(${plain(((Rates.NSC + 0.35) * 100).roundToLong() / 100.0)}% now), reset every six months.\n" +
+            "• Company bonds and NCDs pay more, with the risk that the company can't pay. Check the credit rating; " +
+            "AAA is the safest.\n" +
+            "• Tax-free bonds, from older issues by PFC, REC, NHAI and others, trade on the exchange; their interest " +
+            "isn't taxed.\n" +
+            "• 54EC bonds save capital gains tax on selling property: 5.25%, locked in for 5 years.\n" +
+            "• Sovereign Gold Bonds: no new issues since 2024; older ones trade on the exchange.\n\n" +
+            "Bought below ₹100 for each ₹100 of face value, a bond yields more than its coupon; above, less. When " +
+            "interest rates rise, bond prices fall, so selling before maturity can bring a loss. The interest is " +
+            "taxed at your slab rate unless the bond is tax-free.",
+        check = { v -> if (v.getValue("times").toInt() !in listOf(1, 2, 4, 12)) "times" to "1, 2, 4 or 12" else null },
+    ) {
+        bond(it.getValue("amount"), it.getValue("rate"), it.getValue("years").toInt(), it.getValue("times").toInt(), it["price"] ?: 100.0)
+    },
+    Scheme(
         "sip", "SIP", "Mutual fund SIP", "Mutual funds",
         listOf(
             Field("monthly", "Invest each month (₹)", 10000.0, 1.0, 1e8),
@@ -400,6 +431,36 @@ fun payout(amount: Double, ratePct: Double, perYear: Int, every: String): Result
     val each = amount * ratePct / 100 / perYear
     val rows = (1..5).map { y -> Row("Year $y", if (y == 1) amount else 0.0, each * perYear, amount) }
     return Result(amount, each * perYear * 5, amount, 60, each, every, rows)
+}
+
+/**
+ * [face] of a bond with a [couponPct] coupon paid [perYear] times a year, maturing in [years], bought at
+ * [pricePer100] for each ₹100 of face value. The face value comes back at the end.
+ */
+fun bond(face: Double, couponPct: Double, years: Int, perYear: Int, pricePer100: Double = 100.0): Result {
+    val each = face * couponPct / 100 / perYear
+    val paid = face * pricePer100 / 100
+    val rows = (1..years).map { y -> Row("Year $y", if (y == 1) paid else 0.0, each * perYear, face) }
+    val note = if (abs(pricePer100 - 100) < 1e-9) null else String.format(
+        Locale.ROOT, "Bought at ₹%s for each ₹100, it yields %.2f%% a year to maturity, against its %s%% coupon.",
+        plain(pricePer100), bondYield(pricePer100, couponPct, years, perYear), plain(couponPct),
+    )
+    val every = when (perYear) { 1 -> "every year"; 2 -> "every half year"; 4 -> "every quarter"; else -> "every month" }
+    return Result(paid, each * perYear * years, face, years * 12, each, every, rows, note = note)
+}
+
+/** Yield to maturity, % a year compounded [perYear] times, of a bond bought at [pricePer100]. */
+fun bondYield(pricePer100: Double, couponPct: Double, years: Int, perYear: Int): Double {
+    val n = years * perYear
+    val c = couponPct / perYear
+    fun price(y: Double): Double {
+        val r = 1 + y / 100 / perYear
+        return (1..n).sumOf { c / r.pow(it) } + 100 / r.pow(n)
+    }
+    var lo = -50.0
+    var hi = 100.0
+    repeat(200) { val mid = (lo + hi) / 2; if (price(mid) > pricePer100) lo = mid else hi = mid }
+    return (lo + hi) / 2
 }
 
 /** Compounded every quarter; months beyond the last whole quarter earn simple interest. */
