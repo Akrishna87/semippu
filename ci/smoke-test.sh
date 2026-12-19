@@ -235,5 +235,21 @@ wait_for gold-table 'text="Opening balance"' 15 "the loan table has no Opening b
 shot 13-loan-table
 echo "PASS: loan table"
 
+# Banks: the list, a manual refresh from GitHub, and one bank's rates.
+adb shell input keyevent KEYCODE_BACK
+wait_for home7 'text="Banks"' 15 "home has no Banks tab"
+tap home7 "Banks"
+wait_for banks 'text="State Bank of India"' 15 "the Banks tab doesn't list SBI"
+tap banks "Refresh"
+wait_for banks-refreshed 'text="Up to date: rates as of' 30 "Refresh didn't download the bank rates"
+shot 14-banks
+for _ in 1 2 3 4; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+wait_for banks-private 'text="HDFC Bank"' 15 "the Banks tab doesn't list HDFC Bank"
+tap banks-private "HDFC Bank"
+wait_for hdfc 'text="Fixed deposit"' 15 "HDFC Bank's page doesn't show its FD rate"
+grep -q 'text="Home loan"' "$OUT/hdfc.xml" || fail "HDFC Bank's page doesn't show its home loan rate"
+shot 15-bank-hdfc
+echo "PASS: banks"
+
 adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
 echo "Smoke test passed."

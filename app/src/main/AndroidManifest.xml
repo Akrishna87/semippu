@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No INTERNET permission: everything is worked out on the phone. -->
+    <!-- Only to download the bank rates file from GitHub. The calculators work on the phone, and nothing typed
+         into them is sent anywhere. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:icon="@mipmap/ic_launcher"

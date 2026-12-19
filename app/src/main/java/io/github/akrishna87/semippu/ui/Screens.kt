@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,17 +36,24 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.akrishna87.semippu.BankStore
 import io.github.akrishna87.semippu.Field
+import io.github.akrishna87.semippu.bankRefreshDue
+import kotlinx.coroutines.launch
 import io.github.akrishna87.semippu.Rates
 import io.github.akrishna87.semippu.Result
 import io.github.akrishna87.semippu.Scheme
@@ -59,22 +67,51 @@ import io.github.akrishna87.semippu.term
 
 @Composable
 fun SemippuRoot(appearance: Appearance, onAppearance: (Appearance) -> Unit) {
-    var loansTab by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(Tab.SAVINGS) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Bank rates: the newest copy on the phone, downloaded again once a quarter or when asked.
+    val context = LocalContext.current
+    val store = remember { BankStore(context.applicationContext) }
+    var bankRates by remember { mutableStateOf(store.load()) }
+    var refreshing by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    fun refresh(quiet: Boolean) {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            status = try {
+                bankRates = store.refresh()
+                "Up to date: rates as of ${day(bankRates.asOf)}"
+            } catch (e: Exception) {
+                if (quiet) null else "Couldn't download the latest rates. Check your internet and try again."
+            }
+            refreshing = false
+        }
+    }
+    LaunchedEffect(Unit) { if (bankRefreshDue(store.lastChecked)) refresh(quiet = true) }
+
     val scheme = schemes.firstOrNull { it.id == openId }
     val loanType = loanTypes.firstOrNull { it.id == openId }
+    val bank = bankRates.banks.firstOrNull { BANK + it.id == openId }
     BackHandler(enabled = openId != null) { openId = null }
     when {
         scheme != null -> CalculatorScreen(scheme) { openId = null }
         loanType != null -> LoanScreen(loanType) { openId = null }
+        bank != null -> BankScreen(bank, bankRates) { openId = null }
         openId == APPEARANCE -> AppearanceScreen(appearance, onAppearance) { openId = null }
-        else -> HomeScreen(loansTab, { loansTab = it }) { openId = it }
+        else -> HomeScreen(tab, { tab = it }, { openId = it }) { padding ->
+            BankList(padding, bankRates, status, refreshing, { refresh(quiet = false) }) { openId = it }
+        }
     }
 }
 
+enum class Tab { SAVINGS, LOANS, BANKS }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(loansTab: Boolean, onTab: (Boolean) -> Unit, onOpen: (String) -> Unit) {
+private fun HomeScreen(tab: Tab, onTab: (Tab) -> Unit, onOpen: (String) -> Unit, banks: @Composable (PaddingValues) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -87,17 +124,25 @@ private fun HomeScreen(loansTab: Boolean, onTab: (Boolean) -> Unit, onOpen: (Str
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = !loansTab, onClick = { onTab(false) },
+                    selected = tab == Tab.SAVINGS, onClick = { onTab(Tab.SAVINGS) },
                     icon = { Icon(Icons.Filled.Savings, null) }, label = { Text("Savings") },
                 )
                 NavigationBarItem(
-                    selected = loansTab, onClick = { onTab(true) },
+                    selected = tab == Tab.LOANS, onClick = { onTab(Tab.LOANS) },
                     icon = { Icon(Icons.Filled.AccountBalance, null) }, label = { Text("Loans") },
+                )
+                NavigationBarItem(
+                    selected = tab == Tab.BANKS, onClick = { onTab(Tab.BANKS) },
+                    icon = { Icon(Icons.Filled.Percent, null) }, label = { Text("Banks") },
                 )
             }
         },
     ) { padding ->
-        if (loansTab) LoanList(padding, onOpen) else SavingsList(padding, onOpen)
+        when (tab) {
+            Tab.SAVINGS -> SavingsList(padding, onOpen)
+            Tab.LOANS -> LoanList(padding, onOpen)
+            Tab.BANKS -> banks(padding)
+        }
     }
 }
 

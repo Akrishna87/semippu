@@ -5,8 +5,14 @@ government's current rates, with a year-by-year table of what goes in, the openi
 the balance, so you can see the money compound. A Bonds calculator shows a bond's interest and its
 yield when bought above or below face value, with a short guide to the bonds Indians can buy. A Loans tab works out the
 EMI on a home, car, personal or jewellery loan or a loan against property, and how many months and how much interest a part payment saves. The palette button on the
-home screen sets the theme (light, dark or pure black), the app colour, the text size and the font. The app has no `INTERNET` permission:
-nothing you type leaves the phone.
+home screen sets the theme (light, dark or pure black), the app colour, the text size and the font. A Banks tab lists the savings, FD and RD rates and the home, car,
+personal, jewellery and property loan rates of 25 Indian banks.
+
+The app uses the internet for one thing only: downloading the bank rates file (`app/src/main/assets/banks.json`)
+from this repository, once a quarter and when you tap Refresh. Nothing you type leaves the phone.
+
+**Bank rates** are built by `ci/bank_rates.py` from rate comparison sites, at the start of each quarter. The app
+ships with the latest copy, so the Banks tab works offline too.
 
 **Download:** the latest build is the `Selvam.apk` in the
 [`semippu-latest` release](https://github.com/Akrishna87/semippu/releases/tag/semippu-latest), or from the

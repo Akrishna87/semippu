@@ -1,0 +1,645 @@
+{
+ "asOf": "2026-12-19",
+ "sources": [
+  "https://www.bankbazaar.com/car-loan-interest-rate.html",
+  "https://www.bankbazaar.com/home-loan-interest-rate.html",
+  "https://www.bankbazaar.com/recurring-deposit-rates.html",
+  "https://www.paisabazaar.com/fixed-deposit/",
+  "https://www.paisabazaar.com/gold-loan/interest-rates/",
+  "https://www.paisabazaar.com/home-loan/interest-rates/",
+  "https://www.paisabazaar.com/loan-against-property/interest-rates/",
+  "https://www.paisabazaar.com/personal-loan/interest-rates/",
+  "https://www.paisabazaar.com/savings-account/interest-rates/"
+ ],
+ "banks": [
+  {
+   "id": "sbi",
+   "name": "State Bank of India",
+   "sector": "Public",
+   "site": "https://sbi.co.in",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "fd": {
+     "max": 6.75
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 6.8
+    },
+    "home": {
+     "min": 8.0
+    },
+    "car": {
+     "min": 8.8
+    },
+    "personal": {
+     "min": 10.0
+    },
+    "gold": {
+     "min": 9.05,
+     "max": 10.2
+    }
+   }
+  },
+  {
+   "id": "pnb",
+   "name": "Punjab National Bank",
+   "sector": "Public",
+   "site": "https://www.pnbindia.in",
+   "rates": {
+    "fd": {
+     "max": 6.8
+    },
+    "rd": {
+     "min": 6.55,
+     "max": 7.05
+    },
+    "home": {
+     "min": 7.95
+    },
+    "car": {
+     "min": 7.6
+    },
+    "personal": {
+     "min": 10.5,
+     "max": 17.05
+    },
+    "gold": {
+     "min": 9.25
+    }
+   }
+  },
+  {
+   "id": "bob",
+   "name": "Bank of Baroda",
+   "sector": "Public",
+   "site": "https://www.bankofbaroda.in",
+   "rates": {
+    "fd": {
+     "max": 6.95
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 7.25
+    },
+    "home": {
+     "min": 7.4
+    },
+    "car": {
+     "min": 7.6
+    },
+    "personal": {
+     "min": 10.4
+    },
+    "property": {
+     "min": 9.65
+    }
+   }
+  },
+  {
+   "id": "canara",
+   "name": "Canara Bank",
+   "sector": "Public",
+   "site": "https://canarabank.com",
+   "rates": {
+    "fd": {
+     "max": 6.95
+    },
+    "rd": {
+     "min": 6.7,
+     "max": 6.85
+    },
+    "home": {
+     "min": 7.95
+    },
+    "car": {
+     "min": 7.45
+    },
+    "personal": {
+     "min": 9.95,
+     "max": 16.0
+    },
+    "gold": {
+     "min": 9.0
+    },
+    "property": {
+     "min": 9.8
+    }
+   }
+  },
+  {
+   "id": "union",
+   "name": "Union Bank of India",
+   "sector": "Public",
+   "site": "https://www.unionbankofindia.co.in",
+   "rates": {
+    "fd": {
+     "max": 6.8
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 6.75
+    },
+    "home": {
+     "min": 7.85
+    },
+    "car": {
+     "min": 7.5
+    },
+    "personal": {
+     "min": 9.15,
+     "max": 12.9
+    }
+   }
+  },
+  {
+   "id": "boi",
+   "name": "Bank of India",
+   "sector": "Public",
+   "site": "https://bankofindia.co.in",
+   "rates": {
+    "fd": {
+     "max": 6.85
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.5
+    },
+    "rd": {
+     "min": 6.0,
+     "max": 6.8
+    },
+    "home": {
+     "min": 7.85
+    },
+    "car": {
+     "min": 7.6
+    },
+    "personal": {
+     "min": 11.1,
+     "max": 16.15
+    },
+    "gold": {
+     "min": 9.05
+    },
+    "property": {
+     "min": 8.85
+    }
+   }
+  },
+  {
+   "id": "indian",
+   "name": "Indian Bank",
+   "sector": "Public",
+   "site": "https://www.indianbank.in",
+   "rates": {
+    "fd": {
+     "max": 7.0
+    },
+    "rd": {
+     "min": 6.1,
+     "max": 6.25
+    },
+    "home": {
+     "min": 7.35
+    },
+    "personal": {
+     "min": 9.0
+    },
+    "gold": {
+     "min": 8.8,
+     "max": 10.65
+    }
+   }
+  },
+  {
+   "id": "central",
+   "name": "Central Bank of India",
+   "sector": "Public",
+   "site": "https://www.centralbankofindia.co.in",
+   "rates": {
+    "fd": {
+     "max": 7.0
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.5
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 6.5
+    },
+    "home": {
+     "min": 7.75
+    }
+   }
+  },
+  {
+   "id": "iob",
+   "name": "Indian Overseas Bank",
+   "sector": "Public",
+   "site": "https://www.iob.in",
+   "rates": {
+    "fd": {
+     "max": 6.95
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 6.9
+    },
+    "car": {
+     "min": 7.55
+    }
+   }
+  },
+  {
+   "id": "uco",
+   "name": "UCO Bank",
+   "sector": "Public",
+   "site": "https://www.ucobank.com",
+   "rates": {
+    "fd": {
+     "max": 6.85
+    },
+    "rd": {
+     "min": 6.1,
+     "max": 6.5
+    }
+   }
+  },
+  {
+   "id": "bom",
+   "name": "Bank of Maharashtra",
+   "sector": "Public",
+   "site": "https://bankofmaharashtra.in",
+   "rates": {
+    "fd": {
+     "max": 6.85
+    },
+    "home": {
+     "min": 7.25
+    }
+   }
+  },
+  {
+   "id": "psb",
+   "name": "Punjab & Sind Bank",
+   "sector": "Public",
+   "site": "https://punjabandsindbank.co.in",
+   "rates": {
+    "fd": {
+     "max": 6.9
+    },
+    "rd": {
+     "min": 6.0,
+     "max": 6.25
+    },
+    "home": {
+     "min": 7.4
+    },
+    "personal": {
+     "min": 9.9
+    }
+   }
+  },
+  {
+   "id": "hdfc",
+   "name": "HDFC Bank",
+   "sector": "Private",
+   "site": "https://www.hdfcbank.com",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "fd": {
+     "max": 6.9
+    },
+    "rd": {
+     "min": 6.6,
+     "max": 7.0
+    },
+    "home": {
+     "min": 8.6
+    },
+    "car": {
+     "min": 8.15
+    },
+    "personal": {
+     "min": 10.25
+    },
+    "property": {
+     "min": 8.55
+    }
+   }
+  },
+  {
+   "id": "icici",
+   "name": "ICICI Bank",
+   "sector": "Private",
+   "site": "https://www.icicibank.com",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "fd": {
+     "max": 6.9
+    },
+    "rd": {
+     "min": 6.7,
+     "max": 7.2
+    },
+    "home": {
+     "min": 8.0
+    },
+    "car": {
+     "min": 8.35
+    },
+    "personal": {
+     "min": 10.35
+    },
+    "gold": {
+     "min": 9.25
+    }
+   }
+  },
+  {
+   "id": "axis",
+   "name": "Axis Bank",
+   "sector": "Private",
+   "site": "https://www.axisbank.com",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "fd": {
+     "max": 6.9
+    },
+    "rd": {
+     "min": 6.7,
+     "max": 7.1
+    },
+    "home": {
+     "min": 8.0
+    },
+    "car": {
+     "min": 8.95
+    },
+    "personal": {
+     "min": 10.24
+    },
+    "gold": {
+     "min": 17.0,
+     "max": 19.0
+    },
+    "property": {
+     "min": 9.15
+    }
+   }
+  },
+  {
+   "id": "kotak",
+   "name": "Kotak Mahindra Bank",
+   "sector": "Private",
+   "site": "https://www.kotak.com",
+   "rates": {
+    "fd": {
+     "max": 7.0
+    },
+    "rd": {
+     "min": 6.2,
+     "max": 7.1
+    },
+    "home": {
+     "min": 7.6
+    },
+    "car": {
+     "min": 9.0
+    },
+    "personal": {
+     "min": 10.1
+    }
+   }
+  },
+  {
+   "id": "indusind",
+   "name": "IndusInd Bank",
+   "sector": "Private",
+   "site": "https://www.indusind.com",
+   "rates": {
+    "fd": {
+     "max": 7.25
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.5
+    },
+    "rd": {
+     "min": 7.0,
+     "max": 7.75
+    },
+    "home": {
+     "min": 7.5
+    },
+    "personal": {
+     "min": 10.5
+    }
+   }
+  },
+  {
+   "id": "yes",
+   "name": "Yes Bank",
+   "sector": "Private",
+   "site": "https://www.yesbank.in",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 2.5
+    },
+    "fd": {
+     "max": 7.5
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.75
+    },
+    "rd": {
+     "min": 7.0,
+     "max": 7.25
+    },
+    "home": {
+     "min": 8.65
+    },
+    "personal": {
+     "min": 10.5
+    }
+   }
+  },
+  {
+   "id": "idfc",
+   "name": "IDFC First Bank",
+   "sector": "Private",
+   "site": "https://www.idfcfirstbank.com",
+   "rates": {
+    "savings": {
+     "min": 2.5,
+     "max": 7.0
+    },
+    "fd": {
+     "max": 7.5
+    },
+    "home": {
+     "min": 7.75
+    },
+    "personal": {
+     "min": 9.99
+    }
+   }
+  },
+  {
+   "id": "federal",
+   "name": "Federal Bank",
+   "sector": "Private",
+   "site": "https://www.federalbank.co.in",
+   "rates": {
+    "fd": {
+     "max": 7.05
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.5
+    },
+    "rd": {
+     "min": 6.6,
+     "max": 7.0
+    },
+    "home": {
+     "min": 7.4
+    },
+    "car": {
+     "min": 7.85
+    },
+    "personal": {
+     "min": 10.49
+    },
+    "property": {
+     "min": 8.6
+    }
+   }
+  },
+  {
+   "id": "sib",
+   "name": "South Indian Bank",
+   "sector": "Private",
+   "site": "https://www.southindianbank.com",
+   "rates": {
+    "fd": {
+     "max": 7.2
+    },
+    "rd": {
+     "min": 6.0,
+     "max": 6.7
+    },
+    "home": {
+     "min": 7.5
+    },
+    "gold": {
+     "min": 14.8,
+     "max": 15.05
+    }
+   }
+  },
+  {
+   "id": "kvb",
+   "name": "Karur Vysya Bank",
+   "sector": "Private",
+   "site": "https://www.kvb.co.in",
+   "rates": {
+    "fd": {
+     "max": 7.2
+    },
+    "home": {
+     "min": 8.5,
+     "max": 10.65
+    }
+   }
+  },
+  {
+   "id": "cub",
+   "name": "City Union Bank",
+   "sector": "Private",
+   "site": "https://www.cityunionbank.com",
+   "rates": {
+    "fd": {
+     "max": 7.35
+    },
+    "rd": {
+     "min": 6.25,
+     "max": 6.25
+    },
+    "home": {
+     "min": 9.4
+    },
+    "property": {
+     "min": 9.6
+    }
+   }
+  },
+  {
+   "id": "tmb",
+   "name": "Tamilnad Mercantile Bank",
+   "sector": "Private",
+   "site": "https://www.tmb.in",
+   "rates": {
+    "fd": {
+     "max": 7.3
+    },
+    "rd": {
+     "min": 6.5,
+     "max": 7.0
+    },
+    "home": {
+     "min": 8.15,
+     "max": 9.55
+    }
+   }
+  },
+  {
+   "id": "bandhan",
+   "name": "Bandhan Bank",
+   "sector": "Private",
+   "site": "https://www.bandhanbank.com",
+   "rates": {
+    "savings": {
+     "min": 2.7,
+     "max": 5.0
+    },
+    "fd": {
+     "max": 7.45
+    },
+    "fdSenior": {
+     "min": 0.5,
+     "max": 0.75
+    },
+    "rd": {
+     "min": 5.85,
+     "max": 7.85
+    },
+    "home": {
+     "min": 8.8
+    },
+    "personal": {
+     "min": 8.86
+    },
+    "property": {
+     "min": 10.3
+    }
+   }
+  }
+ ]
+}
