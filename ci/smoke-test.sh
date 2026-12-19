@@ -230,6 +230,10 @@ tap loans2 "Jewellery loan"
 wait_for gold 'text="₹17,537"' 15 "₹2 lakh at 9.5% over a year isn't ₹17,537 a month"
 shot 12-jewellery-loan
 echo "PASS: jewellery loan"
+for _ in 1 2 3 4 5; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+wait_for gold-table 'text="Opening balance"' 15 "the loan table has no Opening balance column"
+shot 13-loan-table
+echo "PASS: loan table"
 
 adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
 echo "Smoke test passed."

@@ -45,7 +45,10 @@ data class PartPayment(val amount: Double, val start: Int, val every: Every) {
 }
 
 /** One year of repayments, counted from now. */
-data class LoanRow(val label: String, val principal: Double, val interest: Double, val partPaid: Double, val balance: Double)
+data class LoanRow(val label: String, val principal: Double, val interest: Double, val partPaid: Double, val balance: Double) {
+    /** Owed when the year began: the year before's balance. */
+    val opening get() = balance + principal + partPaid
+}
 
 data class Payoff(
     val months: Int,

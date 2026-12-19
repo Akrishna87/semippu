@@ -105,4 +105,14 @@ class LoansTest {
             assertEquals(t.id, t.amount, e * (1 - (1 + r).pow(-n)) / r, 1e-4)
         }
     }
+
+    @Test
+    fun eachYearOpensWithTheYearBeforesBalance() {
+        val r = loan(5000000.0, 8.5, 240, 24, 0.0, PartPayment(100000.0, 1, Every.YEARLY), false)
+        for (p in listOfNotNull(r.asIs, r.withPartPayments)) {
+            assertEquals(r.outstanding, p.rows.first().opening, 1e-6)
+            p.rows.zipWithNext { before, year -> assertEquals(before.balance, year.opening, 1e-6) }
+            assertEquals(0.0, p.rows.last().balance, 1e-6)
+        }
+    }
 }
