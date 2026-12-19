@@ -6,7 +6,7 @@ the summary it prints: a product that suddenly has no banks means its parser nee
 Usage: python3 ci/bank_rates.py [--pages DIR] [--date YYYY-MM-DD]
   --pages DIR  read saved pages from DIR (named as in PAGES below, plus .html) instead of downloading them
 """
-import argparse, datetime, html.parser, json, os, re, sys, urllib.request
+import argparse, datetime, html, html.parser, json, os, re, sys, urllib.request
 
 PAGES = {
     "pb-home": "https://www.paisabazaar.com/home-loan/interest-rates/",
@@ -18,6 +18,16 @@ PAGES = {
     "bb-car": "https://www.bankbazaar.com/car-loan-interest-rate.html",
     "bb-home": "https://www.bankbazaar.com/home-loan-interest-rate.html",
     "bb-rd": "https://www.bankbazaar.com/recurring-deposit-rates.html",
+    "bb-gold": "https://www.bankbazaar.com/gold-loan.html",
+}
+
+# The comparison tables above leave out many banks' loans. Each site also has a page per bank; for a bank the tables
+# miss, these are tried in order and the first headline rate found is used. {slug} is the bank's name in lower case,
+# with & as "and" and spaces as hyphens ("city-union-bank").
+BANK_PAGES = {
+    "gold": ["https://www.paisabazaar.com/{slug}/gold-loan/"],
+    "personal": ["https://www.paisabazaar.com/{slug}/personal-loan/", "https://www.bankbazaar.com/{slug}-personal-loan.html"],
+    "car": ["https://www.bankbazaar.com/{slug}-car-loan.html"],
 }
 
 # (id, name, sector, website, names the pages use for it, lower-cased with everything but letters and & removed)
@@ -168,11 +178,52 @@ def savings_from(page):
     return out
 
 
-def fetch(name, pages_dir):
+def page_text(page):
+    page = re.sub(r"<script.*?</script>|<style.*?</style>|<head.*?</head>|<nav.*?</nav>|<header.*?</header>", " ", page, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+
+
+def headline(page):
+    """A bank's own page's first "Interest rate ... x% (to y%)": its headline rate, as {min} or {min, max}."""
+    s = page_text(page)
+    pct = r"(\d{1,2}(?:\.\d{1,2})?)\s*%"
+    for m in re.finditer(r"(?i)interest rates?\b", s):
+        w = s[m.end():m.end() + 70]
+        r = re.match(r"[^%\d]{0,40}?" + pct + r"(?:\s*(?:p\.?a\.?)?\s*(?:-|–|to)\s*" + pct + r")?", w)
+        if r:
+            lo, hi = float(r.group(1)), float(r.group(2)) if r.group(2) else None
+            if 5 <= lo <= 30 and (hi is None or lo <= hi <= 36):
+                return {"min": lo, "max": hi} if hi and hi > lo else {"min": lo}
+    return None
+
+
+def slug(name):
+    return name.lower().replace("&", "and").replace(" ", "-").replace("--", "-").replace("--", "-")
+
+
+def fill_from_bank_pages(products, pages_dir, used):
+    """Fills the gaps the comparison tables leave in [BANK_PAGES]' products from each bank's own page there."""
+    for product, urls in BANK_PAGES.items():
+        for bid, name, *_ in BANKS:
+            if bid in products[product]:
+                continue
+            for i, url in enumerate(urls):
+                url = url.format(slug=slug(name))
+                try:
+                    page = fetch(f"{product}-{bid}-{i}", pages_dir, url)
+                except (OSError, ValueError):   # no such page (404), or not saved
+                    continue
+                if rate := headline(page):
+                    products[product][bid] = rate
+                    used.add(url)
+                    break
+
+
+def fetch(name, pages_dir, url=None):
     if pages_dir:
         with open(os.path.join(pages_dir, name + ".html"), encoding="utf-8", errors="replace") as f:
             return f.read()
-    req = urllib.request.Request(PAGES[name], headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/124 Mobile"})
+    req = urllib.request.Request(url or PAGES[name], headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/124 Mobile"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -201,13 +252,17 @@ def main():
         "gold": loans_from(p["pb-gold"]),
         "property": loans_from(p["pb-property"]),
     }
+    for b, v in loans_from(p["bb-gold"]).items():
+        products["gold"].setdefault(b, v)
+    used = set(PAGES.values())
+    fill_from_bank_pages(products, a.pages, used)
     banks = []
     for bid, name, sector, site, _ in BANKS:
         rates = {k: v[bid] for k, v in products.items() if bid in v}
         banks.append({"id": bid, "name": name, "sector": sector, "site": site, "rates": rates})
     data = {
         "asOf": a.date,
-        "sources": sorted(set(PAGES.values())),
+        "sources": sorted(used),
         "banks": banks,
     }
     with open(a.out, "w", encoding="utf-8") as f:
