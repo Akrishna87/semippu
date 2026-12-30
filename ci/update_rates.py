@@ -94,7 +94,7 @@ def update_schemes(src: str, rates: dict, short: str, end: str) -> str:
     src = re.sub(r'(const val QUARTER = )"[^"]*"', lambda m: f'{m.group(1)}"{short}"', src, count=1)
     src = re.sub(r'(const val QUARTER_END = )"[^"]*"', lambda m: f'{m.group(1)}"{end}"', src, count=1)
     for const, value in rates.items():
-        src, n = re.subn(r"(\n    const val " + const + r" = )[\d.]+", lambda m: m.group(1) + num(value), src, count=1)
+        src, n = re.subn(r"(\n    const val " + const + r" = )[\d.]+", lambda m: m.group(1) + str(value), src, count=1)   # "8.0": Kotlin reads "8" as an Int
         if n != 1:
             sys.exit(f"Couldn't find Rates.{const} in Schemes.kt")
     return src
