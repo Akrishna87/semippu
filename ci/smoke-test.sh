@@ -77,7 +77,7 @@ wait_for ppf-typed "text=\"$PPF_TYPED\"" 15 "₹50,000 a year doesn't give $PPF_
 shot 03-ppf-typed
 echo "PASS: typing"
 
-hide_keyboard() { if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
+hide_keyboard() { if adb shell dumpsys input_method | grep "mInputShown=true" > /dev/null; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
 
 echo "--- PPF already open: ₹5 lakh in it, opened 4 years ago"
 hide_keyboard
@@ -290,5 +290,6 @@ wait_for land 'Encumbrance Certificate' 5 "the land guide doesn't explain the EC
 shot 19-land-guide
 echo "PASS: guides"
 
-adb logcat -d | grep -q "FATAL EXCEPTION" && fail "the app crashed"
+# Not grep -q: it stops reading at the first match, adb then fails on the closed pipe, and pipefail hides the crash.
+adb logcat -d | grep "FATAL EXCEPTION" > /dev/null && fail "the app crashed"
 echo "Smoke test passed."
