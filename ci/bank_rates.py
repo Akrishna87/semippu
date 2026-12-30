@@ -105,7 +105,7 @@ def percents(text):
     return [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*%", text) if 0 < float(x) < 40]
 
 
-def rows(page, first_col_has_bank=True):
+def rows(page):
     for t in tables(page):
         for r in t:
             if len(r) >= 2 and (b := bank_of(r[0])):
@@ -198,7 +198,7 @@ def headline(page):
 
 
 def slug(name):
-    return name.lower().replace("&", "and").replace(" ", "-").replace("--", "-").replace("--", "-")
+    return name.lower().replace("&", "and").replace(" ", "-")
 
 
 def fill_from_bank_pages(products, pages_dir, used):
@@ -238,8 +238,6 @@ def main():
 
     home = loans_from(p["bb-home"])
     home.update(loans_from(p["pb-home"]))   # Paisabazaar's starting rates first; BankBazaar fills the gaps
-    for b, v in loans_from(p["bb-home"]).items():
-        home.setdefault(b, v)
     fd, senior = fd_from(p["pb-fd"])
     products = {
         "savings": savings_from(p["pb-savings"]),
