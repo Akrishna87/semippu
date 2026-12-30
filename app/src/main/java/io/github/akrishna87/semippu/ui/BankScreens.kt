@@ -136,7 +136,7 @@ fun BankScreen(bank: Bank, rates: BankRates, onBack: () -> Unit) {
                 )
             }
             item {
-                OutlinedButton(onClick = { uri.openUri(bank.site) }, Modifier.padding(horizontal = 16.dp)) {
+                OutlinedButton(onClick = { runCatching { uri.openUri(bank.site) } }, Modifier.padding(horizontal = 16.dp)) {
                     Text("${bank.name}'s website")
                 }
             }

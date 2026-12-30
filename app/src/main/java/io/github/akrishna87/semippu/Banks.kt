@@ -56,7 +56,9 @@ fun parseBankRates(json: String): BankRates {
             )
         }
     }
-    require(banks.isNotEmpty())
+    // The list needs unique ids, and each site opens in the browser.
+    require(banks.isNotEmpty() && banks.distinctBy { it.id }.size == banks.size)
+    require(banks.all { it.site.startsWith("https://") })
     val sources = o.optJSONArray("sources")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
     return BankRates(LocalDate.parse(o.getString("asOf")), sources, banks)
 }
@@ -64,6 +66,10 @@ fun parseBankRates(json: String): BankRates {
 /** Quarters counted from year 0: Jan–Mar 2027 is one more than Oct–Dec 2026. */
 fun quarterOf(d: LocalDate) = d.year * 4 + (d.monthValue - 1) / 3
 
-/** The rates are checked once a quarter: on the first open after a new quarter starts, or if never checked. */
-fun bankRefreshDue(lastChecked: LocalDate?, today: LocalDate = LocalDate.now()) =
-    lastChecked == null || quarterOf(lastChecked) < quarterOf(today)
+/**
+ * The rates are checked when a new quarter starts, or if never checked. The new quarter's file can come out days
+ * later, so until the phone has it ([asOf] is from an older quarter) they're checked once a day.
+ */
+fun bankRefreshDue(lastChecked: LocalDate?, asOf: LocalDate, today: LocalDate = LocalDate.now()) =
+    lastChecked == null || quarterOf(lastChecked) < quarterOf(today) ||
+        (quarterOf(asOf) < quarterOf(today) && lastChecked.isBefore(today))

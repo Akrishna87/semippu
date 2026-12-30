@@ -229,7 +229,7 @@ private val udsFields = listOf(
 fun UdsScreen(onBack: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(udsFields.associate { it.key to if (it.optional) "" else plain(it.default) }) }
     val v = udsFields.associate { it.key to parse(text[it.key]) }
-    val errors = udsFields.associate { it.key to it.error(v[it.key]) }.toMutableMap()
+    val errors = udsFields.associate { it.key to it.errorIn(text[it.key]) }.toMutableMap()
     if (errors.values.all { it == null } && v["flat"]!! > v["total"]!!) errors["flat"] = "More than all the flats together"
     val share = if (errors.values.all { it == null }) uds(v["land"]!!, v["flat"]!!, v["total"]!!) else null
 

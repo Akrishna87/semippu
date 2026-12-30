@@ -74,7 +74,7 @@ fun SemippuRoot(appearance: Appearance, onAppearance: (Appearance) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.SAVINGS) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Bank rates: the newest copy on the phone, downloaded again once a quarter or when asked.
+    // Bank rates: the newest copy on the phone, downloaded again when a new quarter starts or when asked.
     val context = LocalContext.current
     val store = remember { BankStore(context.applicationContext) }
     var bankRates by remember { mutableStateOf(store.load()) }
@@ -94,7 +94,7 @@ fun SemippuRoot(appearance: Appearance, onAppearance: (Appearance) -> Unit) {
             refreshing = false
         }
     }
-    LaunchedEffect(Unit) { if (bankRefreshDue(store.lastChecked)) refresh(quiet = true) }
+    LaunchedEffect(Unit) { if (bankRefreshDue(store.lastChecked, bankRates.asOf)) refresh(quiet = true) }
 
     // Metal rates change every day: downloaded on open when the phone's copy is over 6 hours old, or when asked.
     val metalStore = remember { MetalStore(context.applicationContext) }
@@ -267,7 +267,7 @@ private fun CalculatorScreen(scheme: Scheme, onBack: () -> Unit) {
         mutableStateOf(scheme.fields.associate { it.key to if (it.optional) "" else plain(it.default) })
     }
     val values = scheme.fields.associate { it.key to parse(text[it.key]) }
-    val errors = scheme.fields.associate { it.key to it.error(values[it.key]) }.toMutableMap()
+    val errors = scheme.fields.associate { it.key to it.errorIn(text[it.key]) }.toMutableMap()
     val typed = values.filterValues { it != null }.mapValues { it.value!! }
     if (errors.values.all { it == null }) scheme.check(typed)?.let { (key, message) -> errors[key] = message }
     val result = if (errors.values.all { it == null }) scheme.calc(typed) else null
@@ -302,8 +302,14 @@ private fun CalculatorScreen(scheme: Scheme, onBack: () -> Unit) {
     }
 }
 
-/** What the user typed, as a number; commas are allowed. */
-fun parse(s: String?): Double? = s?.replace(",", "")?.trim()?.toDoubleOrNull()
+/** What the user typed, as a number; commas are allowed. "NaN" and "Infinity" parse as doubles but aren't amounts. */
+fun parse(s: String?): Double? = s?.replace(",", "")?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() }
+
+/** What's wrong with the text in this field; an optional one can be blank, but not something that isn't a number. */
+fun Field.errorIn(text: String?): String? {
+    val value = parse(text)
+    return if (value == null && !text.isNullOrBlank()) "Enter a number" else error(value)
+}
 
 @Composable
 fun NumberField(f: Field, value: String, error: String?, onChange: (String) -> Unit) {

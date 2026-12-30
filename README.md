@@ -12,7 +12,7 @@ guides to buying land and a flat or villa in Tamil Nadu (the loan steps, and eve
 where to get it), and a UDS calculator.
 
 The app uses the internet for one thing only: downloading two rates files. The bank rates
-(`app/src/main/assets/banks.json`) come from this repository, once a quarter and when you tap Refresh. The metal rates
+(`app/src/main/assets/banks.json`) come from this repository, when a new quarter starts and when you tap Refresh. The metal rates
 (`metals.json`) come from the `metal-rates` release, which the "Metal rates" workflow (`ci/metal_rates.py`) updates
 twice a day; the app fetches them when its copy is over 6 hours old and when you tap Refresh. Nothing you type leaves
 the phone.
@@ -58,7 +58,7 @@ reads the rates from [India Post's official page](https://www.indiapost.gov.in/b
 ([`ci/update_rates.py`](ci/update_rates.py)), and when anything has changed, commits them to `Rates` at the top
 of [`Schemes.kt`](app/src/main/java/io/github/akrishna87/semippu/Schemes.kt) and to this README, then builds and
 publishes a new APK. Install it over the old one to get the new rates. If the page can't be read or a rate is
-missing, the workflow fails rather than guessing, and GitHub emails you. The app itself still never goes online:
+missing, the workflow fails rather than guessing, and GitHub emails you. The app itself doesn't download these rates:
 once a quarter is over it says so on the Savings tab, so you know to update. EPF's rate is declared once a year
 by EPFO, so update `Rates.EPF` by hand when it's announced (EPFO's site doesn't answer outside India).
 

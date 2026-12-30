@@ -73,7 +73,7 @@ fun LoanScreen(type: LoanType, onBack: () -> Unit) {
 
     val v = (fields + partFields).associate { it.key to parse(text[it.key]) }
     val errors = (fields + partFields).associate { it.key to it.error(v[it.key]) }.toMutableMap()
-    val months = v["years"]?.let { (it * 12).toInt() }
+    val months = v["years"]?.takeIf { errors["years"] == null }?.let { (it * 12).toInt() }
     val paid = v["paid"]?.toInt()
     if (errors["paid"] == null && months != null && paid != null && paid >= months) errors["paid"] = "Fewer than the loan's ${months} EMIs"
     if (errors["fee"] == null && v["amount"] != null && v["fee"]!! >= v["amount"]!!) errors["fee"] = "Less than the loan amount"
@@ -186,7 +186,8 @@ private fun SavedCard(asIs: Payoff, with: Payoff, lowerEmi: Boolean) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val saved = asIs.interest - with.interest
-            if (lowerEmi) {
+            // Part payments big enough to clear the loan end it early, whichever was chosen.
+            if (lowerEmi && with.months == asIs.months) {
                 Text("Your EMI drops to", style = MaterialTheme.typography.labelLarge)
                 Text(rupees(with.lastEmi), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("from ${rupees(with.firstEmi)}, ending ${endMonth(with.months)} as before")

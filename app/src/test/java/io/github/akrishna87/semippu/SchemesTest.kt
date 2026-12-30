@@ -1,5 +1,7 @@
 package io.github.akrishna87.semippu
 
+import io.github.akrishna87.semippu.ui.errorIn
+import io.github.akrishna87.semippu.ui.parse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -293,6 +295,17 @@ class SchemesTest {
     }
 
     @Test
+    fun onlyRealNumbersAreRead() {
+        assertEquals(150000.0, parse("1,50,000")!!, 0.0)
+        for (s in listOf("", "abc", "NaN", "Infinity", "-Infinity", "1e999")) assertNull(s, parse(s))
+        // An optional field can be blank, but a typo in it mustn't be ignored as if it were.
+        val balance = schemes.first { it.id == "ppf" }.fields.first { it.key == "balance" }
+        assertNull(balance.errorIn(""))
+        assertNull(balance.errorIn("5,00,000"))
+        assertEquals("Enter a number", balance.errorIn("5.00.000"))
+    }
+
+    @Test
     fun rupeesUseIndianGrouping() {
         assertEquals("₹0", rupees(0.0))
         assertEquals("₹999", rupees(999.4))
@@ -320,6 +333,8 @@ class SchemesTest {
         assertEquals(7.5, bondYield(100.0, 7.5, 5, 2), 1e-6)
         assertTrue(bondYield(98.0, 7.5, 5, 2) > 7.5)
         assertTrue(bondYield(102.0, 7.5, 5, 2) < 7.5)
+        // ₹50 now for ₹107.50 in a year is 115%.
+        assertEquals(115.0, bondYield(50.0, 7.5, 1, 1), 1e-6)
         val cheap = bond(100000.0, 7.5, 5, 2, 98.0)
         assertEquals(98000.0, cheap.invested, 1e-6)
         assertEquals("Bought at ₹98 for each ₹100, it yields 7.99% a year to maturity, against its 7.5% coupon.", cheap.note)

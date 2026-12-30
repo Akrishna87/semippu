@@ -458,7 +458,7 @@ fun bondYield(pricePer100: Double, couponPct: Double, years: Int, perYear: Int):
         return (1..n).sumOf { c / r.pow(it) } + 100 / r.pow(n)
     }
     var lo = -50.0
-    var hi = 100.0
+    var hi = 200.0   // half price with a year left yields over 100%
     repeat(200) { val mid = (lo + hi) / 2; if (price(mid) > pricePer100) lo = mid else hi = mid }
     return (lo + hi) / 2
 }
