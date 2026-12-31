@@ -1,15 +1,22 @@
 name: Quarterly rates
 
 # The Ministry of Finance notifies small savings rates for each quarter, usually on the last working day of the
-# quarter before. Early in each quarter this reads them from India Post's official page; if anything changed (the
-# rates, or just the quarter they're for), it commits the new rates to main and starts a build, which tests the app
-# and publishes the new Selvam.apk. The later runs in the month catch a page that was updated late.
+# quarter before. Early in each quarter this reads them from India Post's official page. If a rate changed, it
+# commits the new rates and quarter to main and starts a build, which tests the app and publishes the new Selvam.apk.
+# The later runs in the month catch a page that was updated late.
+# The page doesn't say which quarter it's for. So when no rate changed, the app keeps its earlier quarter until
+# someone checks the Ministry's notification and runs this with Confirmed ticked.
 
 on:
   schedule:
     # 09:00 India time (03:30 UTC) on the 1st, 4th, 10th and 20th of January, April, July and October.
     - cron: "30 3 1,4,10,20 1,4,7,10 *"
   workflow_dispatch:
+    inputs:
+      confirmed:
+        description: "Confirmed: the Ministry has notified the rates on India Post's page for this quarter"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,7 +35,7 @@ jobs:
           ref: main
       - name: Read the rates from India Post
         id: rates
-        run: python3 ci/update_rates.py
+        run: python3 ci/update_rates.py ${{ inputs.confirmed && '--confirmed' || '' }}
       - name: Commit them and build a new APK
         if: success()
         env:
@@ -37,7 +44,7 @@ jobs:
           SUMMARY: ${{ steps.rates.outputs.summary }}
         run: |
           if git diff --quiet; then
-            echo "The app already has India Post's rates for $QUARTER."
+            echo "$SUMMARY."
             exit 0
           fi
           git diff

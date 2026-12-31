@@ -55,9 +55,11 @@ The government rates are those for **1 October – 31 December 2026**. The Minis
 them every quarter, and they're kept up to date automatically: the
 [Quarterly rates workflow](.github/workflows/rates.yml) runs early in January, April, July and October,
 reads the rates from [India Post's official page](https://www.indiapost.gov.in/banking-services/savings)
-([`ci/update_rates.py`](ci/update_rates.py)), and when anything has changed, commits them to `Rates` at the top
+([`ci/update_rates.py`](ci/update_rates.py)), and when a rate has changed, commits them and the new quarter to `Rates` at the top
 of [`Schemes.kt`](app/src/main/java/io/github/akrishna87/semippu/Schemes.kt) and to this README, then builds and
-publishes a new APK. Install it over the old one to get the new rates. If the page can't be read or a rate is
+publishes a new APK. Install it over the old one to get the new rates. The page doesn't say which quarter
+its rates are for, so when none has changed the app keeps the earlier quarter until you check the Ministry's
+notification and run the workflow with **Confirmed** ticked. If the page can't be read or a rate is
 missing, the workflow fails rather than guessing, and GitHub emails you. The app itself doesn't download these rates:
 once a quarter is over it says so on the Savings tab, so you know to update. EPF's rate is declared once a year
 by EPFO, so update `Rates.EPF` by hand when it's announced (EPFO's site doesn't answer outside India).

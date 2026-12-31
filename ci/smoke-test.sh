@@ -124,8 +124,19 @@ echo "PASS: SCSS"
 adb shell input keyevent KEYCODE_BACK
 wait_for home3 'text="Public Provident Fund"' 15 "Back doesn't return to the list"
 
+scroll_to() { # scroll_to <dump name> <text>: swipes up the list until <text> is on screen
+  for _ in 1 2 3 4 5 6; do
+    dump "$1"
+    grep -qF "text=\"$2\"" "$OUT/$1.xml" && return 0
+    adb shell input swipe 540 1700 540 1000 400
+    sleep 1
+  done
+  fail "couldn't find '$2' in the list"
+}
+
 echo "--- EPF"
-tap home3 "EPF"
+scroll_to home3 "EPF + VPF"   # the new quarter notice can push it down
+tap home3 "EPF + VPF"
 wait_for epf 'text="₹1,31,16,657"' 15 "₹30,000 basic from 30 to 58 with 5% raises doesn't come to ₹1,31,16,657"
 adb shell input swipe 540 1800 540 900 600   # the shares are below the seven fields
 sleep 1
@@ -140,16 +151,6 @@ shot 04c-epf-table
 echo "PASS: EPF table"
 adb shell input keyevent KEYCODE_BACK
 wait_for home3 'text="Public Provident Fund"' 15 "Back doesn't return to the list"
-
-scroll_to() { # scroll_to <dump name> <text>: swipes up the list until <text> is on screen
-  for _ in 1 2 3 4 5 6; do
-    dump "$1"
-    grep -qF "text=\"$2\"" "$OUT/$1.xml" && return 0
-    adb shell input swipe 540 1700 540 1000 400
-    sleep 1
-  done
-  fail "couldn't find '$2' in the list"
-}
 
 echo "--- NPS Tier I"
 scroll_to home-nps "NPS Tier I"

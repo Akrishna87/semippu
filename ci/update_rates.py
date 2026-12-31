@@ -2,10 +2,13 @@
 
 The Ministry of Finance notifies the rates for each quarter, usually on the last working day of the quarter before.
 The Department of Posts publishes them on https://www.indiapost.gov.in/banking-services/savings. This reads that
-page, checks every rate is there and sensible, and rewrites `Rates` in Schemes.kt and the rates in README.md for
-the quarter containing today (India time). Nothing changes when the page has the same rates for the same quarter.
+page, checks every rate is there and sensible, and rewrites `Rates` in Schemes.kt and the rates in README.md.
 
-Usage: update_rates.py [--html saved-page.html] [--today YYYY-MM-DD]
+The page doesn't say which quarter its rates are for. So the quarter shown moves to the one containing today (India
+time) only when a rate has changed, which shows the page is new, or with --confirmed, when someone has checked the
+Ministry's notification. Otherwise nothing changes: the page may still have last quarter's rates.
+
+Usage: update_rates.py [--html saved-page.html] [--today YYYY-MM-DD] [--confirmed]
 Prints what changed. Exits non-zero if the page can't be read or a rate is missing or out of range, so the
 scheduled workflow fails loudly instead of publishing wrong rates.
 """
@@ -115,6 +118,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", help="read this saved copy of the page instead of fetching it")
     ap.add_argument("--today", help="the date to work out the quarter from (default: today in India)")
+    ap.add_argument("--confirmed", action="store_true", help="the page's rates are notified for this quarter, changed or not")
     args = ap.parse_args()
 
     raw = open(args.html, encoding="utf-8").read() if args.html else fetch(URL)
@@ -128,22 +132,21 @@ def main():
     print(f"India Post ({URL}), page last updated {updated.group(1) if updated else 'unknown'}:")
     for const, value in rates.items():
         print(f"  {const}: {num(value)}%")
-    print(f"Quarter: {long}")
 
     old_schemes = open(SCHEMES, encoding="utf-8").read()
     old_readme = open(README, encoding="utf-8").read()
-    new_schemes = update_schemes(old_schemes, rates, short, end)
-    new_readme = update_readme(old_readme, rates, long)
     changes = []
     for const, _, _ in SCHEMES_ON_PAGE:
         before = re.search(r"\n    const val " + const + r" = ([\d.]+)", old_schemes).group(1)
         if float(before) != rates[const]:
             changes.append(f"{const} {before}% → {num(rates[const])}%")
-    if new_schemes != old_schemes:
-        open(SCHEMES, "w", encoding="utf-8").write(new_schemes)
-    if new_readme != old_readme:
-        open(README, "w", encoding="utf-8").write(new_readme)
     summary = ("Rates changed: " + ", ".join(changes)) if changes else "No rate changed"
+    if changes or args.confirmed:
+        open(SCHEMES, "w", encoding="utf-8").write(update_schemes(old_schemes, rates, short, end))
+        open(README, "w", encoding="utf-8").write(update_readme(old_readme, rates, long))
+    elif f'"{short}"' not in old_schemes:
+        summary += f". The page doesn't say it's for {long}, so the app keeps its earlier quarter"
+        print("::warning::If the Ministry has notified these rates for the new quarter, run this workflow with Confirmed ticked.")
     print(summary)
 
     # For the workflow: the commit message, and a note on the run's page.
@@ -152,7 +155,7 @@ def main():
             f.write(f"quarter={long}\nsummary={summary}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write(f"### Rates for {long}\n\nFrom [India Post]({URL}).\n\n| Scheme | Rate |\n|---|---|\n")
+            f.write(f"### India Post's rates on {today}\n\nFrom [India Post]({URL}).\n\n| Scheme | Rate |\n|---|---|\n")
             f.writelines(f"| {row} | {num(rates[c])}% |\n" for c, _, row in SCHEMES_ON_PAGE)
             f.write(f"\n{summary}.\n")
 

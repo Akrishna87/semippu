@@ -228,8 +228,8 @@ private fun SavingsList(padding: PaddingValues, onOpen: (String) -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        "A new quarter has started, so the government may have changed these rates. Download the " +
-                            "latest Selvam for the new ones, or type the rate in.",
+                        "A new quarter has started, so the government may have changed these rates. Check for a newer " +
+                            "Selvam, or type the rate in.",
                         Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
