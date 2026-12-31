@@ -4,11 +4,15 @@
 # home loan's EMI and what a part payment saves, as a shorter loan and as a lower EMI. It also opens EPF + VPF,
 # NPS Tier I and the mutual fund lumpsum. Figures that depend on the government's rates come from ci/expected.py,
 # so the test keeps passing when the quarterly update changes them.
-# Usage: smoke-test.sh <apk> <output dir>
+# Given the published build too, first checks that this one installs over it; given one signed with only the old
+# public key, that it can no longer replace this one.
+# Usage: smoke-test.sh <apk> <output dir> [previous apk] [old key apk]
 set -euo pipefail
 
 APK="$1"
 OUT="$2"
+PREVIOUS="${3:-}"
+OLD_KEY="${4:-}"
 PKG=io.github.akrishna87.semippu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT"
@@ -43,6 +47,17 @@ wait_for() { # wait_for <dump name> <grep -E pattern> <seconds> <what>
 }
 
 adb wait-for-device
+if [ -f "$PREVIOUS" ]; then
+  adb install -r "$PREVIOUS"
+  adb install -r "$APK" || fail "it doesn't install over the published build"
+  echo "PASS: updates the published build"
+  if [ -f "$OLD_KEY" ]; then
+    said=$(adb install -r "$OLD_KEY" 2>&1) && fail "an APK signed with the old public key still installs over this one"
+    grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE <<< "$said" || fail "the old-key APK was refused for another reason: $said"
+    echo "PASS: refuses an update signed with the old public key"
+  fi
+  adb uninstall "$PKG"
+fi
 adb install -r "$APK"
 adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c
