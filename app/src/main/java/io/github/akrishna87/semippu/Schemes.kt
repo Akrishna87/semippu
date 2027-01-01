@@ -14,9 +14,9 @@ import kotlin.math.roundToLong
  * (ci/update_rates.py) reads them from India Post at the start of each quarter and updates these lines.
  */
 object Rates {
-    const val QUARTER = "1 Oct – 31 Dec 2026"
+    const val QUARTER = "1 Jan – 31 Mar 2027"
     /** The last day these rates apply to; after it the app says a newer quarter has started. */
-    const val QUARTER_END = "2026-12-31"
+    const val QUARTER_END = "2027-03-31"
     const val PPF = 7.1
     const val SSY = 8.2
     const val NSC = 7.7

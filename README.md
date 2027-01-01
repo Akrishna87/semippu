@@ -51,7 +51,7 @@ balance today and SIP an optional value today, on top of the months or years lef
 account. NSC, KVP, FD, SCSS and MIS are single deposits fixed at the rate on the day you made them, so enter the
 original amount and that rate.
 
-The government rates are those for **1 October – 31 December 2026**. The Ministry of Finance sets
+The government rates are those for **1 January – 31 March 2027**. The Ministry of Finance sets
 them every quarter, and they're kept up to date automatically: the
 [Quarterly rates workflow](.github/workflows/rates.yml) runs early in January, April, July and October,
 reads the rates from [India Post's official page](https://www.indiapost.gov.in/banking-services/savings)
